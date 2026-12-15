@@ -38,10 +38,15 @@ export default function Layout() {
       </main>
       <footer className="foot">
         <div className="wrap">
-          <span>© Pina · Milena Pina</span>
-          <span>
-            <Link to="/termos">Termos de uso</Link> · <Link to="/privacidade">Privacidade</Link>
-          </span>
+          <div>
+            <p className="mark">Pina</p>
+            <p>Pina é a marca de artes de Milena Pina, cantora, compositora e artista. Pagamentos pelo Mercado Pago; artes digitais entregues por e-mail e telas despachadas por nós.</p>
+          </div>
+          <nav aria-label="Rodapé">
+            <Link to="/termos">Termos de uso</Link>
+            <Link to="/privacidade">Privacidade</Link>
+            <a href="mailto:contato@milenapina.com.br">contato@milenapina.com.br</a>
+          </nav>
         </div>
       </footer>
       <ArtGuard />

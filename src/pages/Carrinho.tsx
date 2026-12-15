@@ -14,7 +14,7 @@ export default function Carrinho() {
 
   if (!items.length)
     return (
-      <div className="wrap pad">
+      <div className="wrap pad app">
         <h1>Carrinho</h1>
         <p>Seu carrinho está vazio.</p>
         <Link className="btn" to="/#artes">Ver as artes</Link>
@@ -22,7 +22,7 @@ export default function Carrinho() {
     )
 
   return (
-    <div className="wrap pad">
+    <div className="wrap pad app">
       <h1>Carrinho</h1>
       <div className="checkout">
         <div className="items">
@@ -51,8 +51,8 @@ export default function Carrinho() {
             <div className="t"><span>Total</span><span>{brl(subtotal + frete)}</span></div>
           </div>
           {temTela && <p className="small">{settings.prazo_producao}</p>}
-          <button className="btn" style={{ width: '100%' }} onClick={() => nav('/checkout')}>Finalizar compra</button>
-          <p className="small" style={{ marginTop: 12 }}>Pagamento por Pix, cartão ou boleto pelo Mercado Pago.</p>
+          <button className="btn full" onClick={() => nav('/checkout')}>Finalizar compra</button>
+          <p className="small">Pagamento por Pix, cartão ou boleto pelo Mercado Pago.</p>
         </div>
       </div>
     </div>

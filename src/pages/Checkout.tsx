@@ -61,12 +61,12 @@ export default function Checkout() {
   }
 
   if (!items.length)
-    return <div className="wrap pad"><h1>Finalizar compra</h1><p>Seu carrinho está vazio.</p><Link className="btn" to="/minha-conta">Ver meus pedidos</Link></div>
+    return <div className="wrap pad app"><h1>Finalizar compra</h1><p>Seu carrinho está vazio.</p><Link className="btn" to="/minha-conta">Ver meus pedidos</Link></div>
 
   return (
-    <div className="wrap pad">
+    <div className="wrap pad app">
       <h1>Finalizar compra</h1>
-      <form className="checkout" onSubmit={finalizar} style={{ background: 'none', padding: 0 }}>
+      <form className="checkout" onSubmit={finalizar}>
         <div className="stack">
           {temTela ? (
             <div className="panel stack">
@@ -96,7 +96,7 @@ export default function Checkout() {
         <div className="panel">
           <h3>Resumo</h3>
           {items.map((i) => (
-            <div key={i.product_id + i.format} className="small" style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
+            <div key={i.product_id + i.format} className="small line">
               <span>{i.quantity}× {i.title} ({i.format === 'digital' ? 'digital' : 'tela'})</span>
               <span>{brl(i.unit_price_cents * i.quantity)}</span>
             </div>
@@ -107,8 +107,8 @@ export default function Checkout() {
             <div className="t"><span>Total</span><span>{brl(subtotal + frete)}</span></div>
           </div>
           {erro && <p className="err">{erro}</p>}
-          <button className="btn" style={{ width: '100%' }} disabled={busy}>{busy ? 'Abrindo pagamento…' : 'Ir para o pagamento'}</button>
-          <p className="small" style={{ marginTop: 12 }}>Você será levado ao Mercado Pago (Pix, cartão ou boleto). Ao continuar você concorda com os <Link to="/termos">Termos de uso</Link>.</p>
+          <button className="btn full" disabled={busy}>{busy ? 'Abrindo pagamento…' : 'Ir para o pagamento'}</button>
+          <p className="small">Você será levado ao Mercado Pago (Pix, cartão ou boleto). Ao continuar você concorda com os <Link to="/termos">Termos de uso</Link>.</p>
         </div>
       </form>
     </div>

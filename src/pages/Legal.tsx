@@ -41,7 +41,7 @@ export function Privacidade() {
       <h2>Segurança</h2>
       <p>Cada cliente só enxerga os próprios dados. O CPF aparece mascarado na sua conta e não é exibido a terceiros. A conexão com o site é criptografada (HTTPS).</p>
       <h2>Contato do responsável</h2>
-      <p>Milena Pina · contato@milenapina.com.br · <Link to="/termos">Termos de uso</Link></p>
+      <p>Milena Pina<br />contato@milenapina.com.br<br /><Link to="/termos">Termos de uso</Link></p>
     </div>
   )
 }

@@ -68,8 +68,8 @@ export default function MinhaConta() {
   }
 
   return (
-    <div className="wrap pad">
-      <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+    <div className="wrap pad app">
+      <div className="row between">
         <h1>Minha conta</h1>
         <button className="btn ghost sm" onClick={sair}>Sair</button>
       </div>
@@ -87,7 +87,7 @@ export default function MinhaConta() {
                 <span className={`status ${o.status}`}>{STATUS_LABEL[o.status]}</span>
               </header>
               {(o.order_items || []).map((it) => (
-                <div key={it.id} className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+                <div key={it.id} className="row between">
                   <span>{it.quantity}× {it.title} <span className="small">({it.format === 'digital' ? 'digital' : 'tela 15x15'})</span></span>
                   {it.format === 'digital' && PAGO.includes(o.status) && <button className="btn sm" onClick={() => baixar(it)}>Baixar arquivo</button>}
                 </div>
@@ -100,7 +100,7 @@ export default function MinhaConta() {
                 </ol>
               )}
               {o.tracking_code && <p className="small">Rastreio: <b>{o.tracking_code}</b> · <a href={`https://rastreamento.correios.com.br/app/index.php?objeto=${encodeURIComponent(o.tracking_code)}`} target="_blank" rel="noopener">acompanhar nos Correios</a></p>}
-              <div className="row" style={{ justifyContent: 'space-between', alignItems: 'center' }}>
+              <div className="row between">
                 <span>Total <b>{brl(o.total_cents)}</b>{o.shipping_cents > 0 && <span className="small"> (frete {brl(o.shipping_cents)})</span>}</span>
                 <span className="row">
                   {o.status === 'aguardando_pagamento' && <button className="btn sm" onClick={() => pagar(o)}>Pagar agora</button>}

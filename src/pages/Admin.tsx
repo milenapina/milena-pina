@@ -8,7 +8,7 @@ type Aba = 'pedidos' | 'artes' | 'lancamento' | 'config'
 export default function Admin() {
   const [aba, setAba] = useState<Aba>('pedidos')
   return (
-    <div className="wrap pad">
+    <div className="wrap pad app">
       <h1>Admin</h1>
       <div className="admintabs">
         {(['pedidos', 'artes', 'lancamento', 'config'] as Aba[]).map((a) => (
@@ -52,7 +52,7 @@ function Pedidos() {
 
   return (
     <div className="stack">
-      <label style={{ maxWidth: 280 }}>Filtrar
+      <label className="narrow-field">Filtrar
         <select value={filtro} onChange={(e) => setFiltro(e.target.value as typeof filtro)}>
           <option value="todos">Todos</option>
           {Object.entries(STATUS_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -79,7 +79,11 @@ function PedidoAdm({ o, onSave }: { o: OrderAdm; onSave: (o: OrderAdm, s: OrderS
       <span className="small">{o.profiles?.email}{o.profiles?.telefone ? ` · ${o.profiles.telefone}` : ''}</span>
       {(o.order_items || []).map((it) => <span key={it.id}>{it.quantity}× {it.title} ({it.format})</span>)}
       {o.needs_shipping && (
-        <span className="small">Entrega: {o.ship_rua}, {o.ship_numero}{o.ship_complemento ? ` ${o.ship_complemento}` : ''} · {o.ship_bairro} · {o.ship_cidade}/{o.ship_uf} · CEP {o.ship_cep}</span>
+        <address className="small">
+          Entrega: {o.ship_rua}, {o.ship_numero}{o.ship_complemento ? ` ${o.ship_complemento}` : ''}<br />
+          {o.ship_bairro}, {o.ship_cidade}/{o.ship_uf}<br />
+          CEP {o.ship_cep}
+        </address>
       )}
       <div className="two">
         <label>Status
@@ -179,7 +183,7 @@ function EditArte({ p, onClose }: { p: Partial<Product>; onClose: () => void }) 
   }
 
   return (
-    <div className="panel stack" style={{ maxWidth: 720 }}>
+    <div className="panel stack">
       <h3>{p.id ? 'Editar arte' : 'Nova arte'}</h3>
       <label>Título<input value={f.title || ''} onChange={(e) => setF({ ...f, title: e.target.value })} /></label>
       <label>Endereço (slug)<input value={f.slug || ''} placeholder={slugify(f.title || '')} onChange={(e) => setF({ ...f, slug: slugify(e.target.value) })} /></label>
@@ -190,7 +194,7 @@ function EditArte({ p, onClose }: { p: Partial<Product>; onClose: () => void }) 
       </div>
       <div className="two">
         <label>Ordem<input type="number" value={f.sort_order ?? 0} onChange={(e) => setF({ ...f, sort_order: Number(e.target.value) })} /></label>
-        <label className="check" style={{ alignSelf: 'end' }}><input type="checkbox" checked={!!f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} /><span>Visível no site</span></label>
+        <label className="check"><input type="checkbox" checked={!!f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} /><span>Visível no site</span></label>
       </div>
       <label>Arquivo original da arte (alta resolução)
         <input type="file" accept="image/*" onChange={(e) => setOriginal(e.target.files?.[0] || null)} />
@@ -227,7 +231,7 @@ function Config() {
     setMsg(error ? 'Erro ao salvar.' : 'Configurações salvas.')
   }
   return (
-    <div className="panel stack" style={{ maxWidth: 620 }}>
+    <div className="panel stack">
       <label>Frete fixo da tela (R$)<input inputMode="decimal" value={frete} onChange={(e) => setFrete(e.target.value)} /></label>
       <label>Texto do prazo de produção<textarea rows={2} value={prazo} onChange={(e) => setPrazo(e.target.value)} /></label>
       {msg && <p className="okmsg">{msg}</p>}
@@ -249,7 +253,7 @@ function Lancamento() {
     setMsg(error ? 'Falha no envio.' : teste ? 'Teste enviado para o seu e-mail.' : `Enviado para ${data.enviados} de ${data.total} contatos.`)
   }
   return (
-    <div className="panel stack" style={{ maxWidth: 720 }}>
+    <div className="panel stack">
       <p className="small">Vai para os clientes que marcaram “receber lançamentos por e-mail”. Envie um teste para você antes.</p>
       <label>Assunto<input value={f.assunto} onChange={set('assunto')} /></label>
       <label>Texto<textarea rows={7} value={f.texto} onChange={set('texto')} /></label>

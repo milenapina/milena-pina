@@ -35,7 +35,7 @@ export function Entrar() {
   }
 
   return (
-    <div className="wrap pad narrow">
+    <div className="wrap pad narrow app">
       <h1>Entrar</h1>
       <form onSubmit={go}>
         <label>E-mail<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
@@ -88,14 +88,14 @@ export function Cadastro() {
 
   if (ok)
     return (
-      <div className="wrap pad narrow">
+      <div className="wrap pad narrow app">
         <h1>Quase lá!</h1>
         <p className="okmsg">Enviamos um link de confirmação para <b>{f.email}</b>. Abra o e-mail e clique no link para ativar sua conta.</p>
       </div>
     )
 
   return (
-    <div className="wrap pad narrow">
+    <div className="wrap pad narrow app">
       <h1>Criar conta</h1>
       <p className="small">Com a conta você acompanha seus pedidos, baixa suas artes digitais e compra de novo com facilidade.</p>
       <form onSubmit={go}>
@@ -126,7 +126,7 @@ export function RecuperarSenha() {
     setBusy(false); setOk(true)
   }
   return (
-    <div className="wrap pad narrow">
+    <div className="wrap pad narrow app">
       <h1>Recuperar senha</h1>
       {ok ? <p className="okmsg">Se houver uma conta com esse e-mail, você vai receber um link para criar uma nova senha.</p> : (
         <form onSubmit={go}>
@@ -152,10 +152,10 @@ export function NovaSenha() {
     if (error) return setErro(traduz(error.message))
     nav('/minha-conta')
   }
-  if (loading) return <div className="wrap pad">Carregando…</div>
-  if (!session) return <div className="wrap pad narrow"><h1>Link expirado</h1><p>Peça um novo link em <Link to="/recuperar-senha">Recuperar senha</Link>.</p></div>
+  if (loading) return <div className="wrap pad app">Carregando…</div>
+  if (!session) return <div className="wrap pad narrow app"><h1>Link expirado</h1><p>Peça um novo link em <Link to="/recuperar-senha">Recuperar senha</Link>.</p></div>
   return (
-    <div className="wrap pad narrow">
+    <div className="wrap pad narrow app">
       <h1>Nova senha</h1>
       <form onSubmit={go}>
         <label>Nova senha<input type="password" required minLength={8} autoComplete="new-password" value={s1} onChange={(e) => setS1(e.target.value)} /></label>

@@ -10,7 +10,7 @@ export default function Retorno() {
   const { resultado } = useParams()
   const x = TXT[resultado || ''] || TXT.pendente
   return (
-    <div className="wrap pad narrow">
+    <div className="wrap pad narrow app">
       <h1>{x.t}</h1>
       <p>{x.p}</p>
       <div className="row">

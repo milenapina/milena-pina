@@ -1,0 +1,94 @@
+// Recebe avisos do Mercado Pago. Nunca confia no corpo do aviso: consulta o pagamento na API do MP.
+import { admin, botao, brl, enviaEmail, env, esc, layoutEmail, SITE_URL } from '../_shared/util.ts'
+
+async function assinaturaValida(req: Request, dataId: string) {
+  const secret = Deno.env.get('MP_WEBHOOK_SECRET')
+  if (!secret) return true // sem segredo configurado, a checagem na API do MP é a proteção
+  const sig = req.headers.get('x-signature') || ''
+  const reqId = req.headers.get('x-request-id') || ''
+  const parts = Object.fromEntries(sig.split(',').map((s) => s.trim().split('=') as [string, string]))
+  if (!parts.ts || !parts.v1) return false
+  const manifest = `id:${dataId.toLowerCase()};request-id:${reqId};ts:${parts.ts};`
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const mac = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(manifest))
+  const hex = [...new Uint8Array(mac)].map((b) => b.toString(16).padStart(2, '0')).join('')
+  return hex === parts.v1
+}
+
+Deno.serve(async (req) => {
+  try {
+    const url = new URL(req.url)
+    let body: Record<string, unknown> = {}
+    try { body = await req.json() } catch { /* aviso sem corpo */ }
+    const type = (url.searchParams.get('type') || url.searchParams.get('topic') || body.type || body.topic) as string
+    const dataId = String(url.searchParams.get('data.id') || (body.data as { id?: string })?.id || url.searchParams.get('id') || '')
+    if (type !== 'payment' || !dataId) return new Response('ignorado', { status: 200 })
+    if (!(await assinaturaValida(req, dataId))) return new Response('assinatura inválida', { status: 401 })
+
+    const r = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(dataId)}`, {
+      headers: { Authorization: `Bearer ${env('MP_ACCESS_TOKEN')}` },
+    })
+    if (!r.ok) return new Response('pagamento não encontrado', { status: 200 })
+    const pay = await r.json()
+    const orderId = pay.external_reference as string
+    if (!orderId) return new Response('sem pedido', { status: 200 })
+
+    const db = admin()
+    const { data: o } = await db.from('orders').select('*, order_items(*)').eq('id', orderId).maybeSingle()
+    if (!o) return new Response('pedido não encontrado', { status: 200 })
+
+    if (pay.status === 'approved') {
+      if (Math.round(Number(pay.transaction_amount) * 100) < o.total_cents) {
+        console.error('valor pago menor que o total', orderId, pay.transaction_amount)
+        return new Response('valor divergente', { status: 200 })
+      }
+      // só o primeiro aviso aprovado muda o status (reentregas não duplicam)
+      await db.from('orders')
+        .update({ status: 'pago', paid_at: new Date().toISOString(), payment_id: String(pay.id), payment_provider: 'mercadopago' })
+        .eq('id', orderId).eq('status', 'aguardando_pagamento')
+
+      // e-mail de compra aprovada: reserva o envio de forma atômica
+      const { data: reservado } = await db.from('orders').update({ email_pago_em: new Date().toISOString() })
+        .eq('id', orderId).is('email_pago_em', null).select('id')
+      if (reservado?.length) {
+        const ok = await emailCompraAprovada(db, o)
+        if (!ok) await db.from('orders').update({ email_pago_em: null }).eq('id', orderId)
+      }
+    } else if (pay.status === 'cancelled' && o.status === 'aguardando_pagamento') {
+      // pagamento expirado/cancelado (ex.: boleto vencido). Recusado ('rejected') não cancela: o cliente pode tentar de novo.
+      await db.from('orders').update({ status: 'cancelado' }).eq('id', orderId)
+    } else if (['refunded', 'charged_back'].includes(pay.status) && String(pay.id) === o.payment_id) {
+      await db.from('orders').update({ status: 'cancelado' }).eq('id', orderId)
+    }
+    return new Response('ok', { status: 200 })
+  } catch (e) {
+    console.error(e)
+    return new Response('erro', { status: 500 }) // o MP tenta de novo
+  }
+})
+
+// deno-lint-ignore no-explicit-any
+async function emailCompraAprovada(db: any, o: any) {
+  const { data: p } = await db.from('profiles').select('nome,email').eq('id', o.user_id).single()
+  if (!p?.email) return false
+  const site = SITE_URL()
+  const linhas: string[] = []
+  for (const it of o.order_items) {
+    let extra = ''
+    if (it.format === 'digital') {
+      const { data: f } = await db.from('product_files').select('file_path,file_name').eq('product_id', it.product_id).maybeSingle()
+      if (f) {
+        const { data: s } = await db.storage.from('artes-originais').createSignedUrl(f.file_path, 60 * 60 * 24 * 7, { download: f.file_name })
+        if (s?.signedUrl) extra = `<br>${botao(s.signedUrl, 'Baixar arquivo')} <span style="font-size:13px;color:#cdbfae">(link válido por 7 dias; depois baixe em Minha conta)</span>`
+      } else extra = '<br><span style="font-size:13px;color:#cdbfae">O arquivo será enviado em breve.</span>'
+    }
+    linhas.push(`<p style="margin:0 0 14px">${it.quantity}× <b>${esc(it.title)}</b> · ${it.format === 'digital' ? 'arte digital' : 'tela 15x15'}${extra}</p>`)
+  }
+  const tela = o.order_items.some((i: { format: string }) => i.format === 'tela')
+  const corpo = `<p>Olá, ${esc((p.nome || '').split(' ')[0] || 'tudo bem')}! Seu pagamento do pedido <b>#${o.numero}</b> foi aprovado. Obrigada por levar uma arte da Pina.</p>
+${linhas.join('')}
+<p>Total: <b>${brl(o.total_cents)}</b></p>
+${tela ? '<p>Sua tela entra em produção agora. Quando ela for despachada, você recebe outro e-mail com o código de rastreio.</p>' : ''}
+<p>${botao(`${site}/minha-conta`, 'Ver meus pedidos')}</p>`
+  return enviaEmail(p.email, `Compra aprovada · pedido #${o.numero}`, layoutEmail('Compra aprovada', corpo))
+}

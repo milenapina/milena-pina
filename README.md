@@ -1,3 +1,33 @@
-# Pina · Milena Pina
+# Pina · pina.milenapina.com.br
 
-Site oficial e loja de artes (pina.milenapina.com.br).
+Site da Pina (artes da Milena Pina) com loja, portal do cliente e painel admin.
+
+- **Front:** Vite + React + TypeScript (`src/`), hospedado no Netlify (`netlify.toml`).
+- **Banco, login e arquivos:** Supabase (`supabase/migrations/`).
+- **Pagamento:** Mercado Pago Checkout Pro (`supabase/functions/mp-checkout`, `mp-webhook`).
+- **E-mails:** Resend (compra aprovada, arte enviada, lançamentos).
+
+## Rodar local
+
+```
+cp .env.example .env   # preencha URL e chave anon do Supabase
+npm install
+npm run dev
+```
+
+## Supabase
+
+1. Aplicar as migrações de `supabase/migrations/` (em ordem).
+2. Publicar as funções: `mp-checkout`, `mp-webhook` (sem JWT, ver `supabase/config.toml`), `download-art`, `order-shipped`, `send-launch`.
+3. Segredos das funções (Dashboard → Edge Functions → Secrets):
+   - `MP_ACCESS_TOKEN`: Access Token de produção do Mercado Pago.
+   - `MP_WEBHOOK_SECRET` (opcional, recomendado): assinatura secreta do webhook no painel do Mercado Pago.
+   - `RESEND_API_KEY`: chave do Resend com o domínio milenapina.com.br verificado.
+   - `SITE_URL`: `https://pina.milenapina.com.br`.
+   - `EMAIL_FROM` (opcional): remetente, padrão `Pina · Milena Pina <contato@milenapina.com.br>`.
+4. Auth → URL Configuration: Site URL `https://pina.milenapina.com.br` e redirects `https://pina.milenapina.com.br/**`.
+5. Tornar admin: `insert into public.user_roles (user_id, role) select id, 'admin' from auth.users where email = '<email>';`
+
+## Proteção das artes
+
+O site só mostra cópias de 800px com marca d'água (o admin gera automaticamente ao enviar uma arte). Os originais ficam no bucket privado `artes-originais` e só saem por link assinado depois do pagamento aprovado.

@@ -1,0 +1,3 @@
+# Somente o webhook do Mercado Pago é chamado sem login (ele confere o pagamento na API do MP).
+[functions.mp-webhook]
+verify_jwt = false

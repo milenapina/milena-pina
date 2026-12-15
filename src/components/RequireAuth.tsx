@@ -1,0 +1,12 @@
+import { Navigate, useLocation } from 'react-router-dom'
+import type { ReactNode } from 'react'
+import { useAuth } from '../lib/auth'
+
+export default function RequireAuth({ children, admin = false }: { children: ReactNode; admin?: boolean }) {
+  const { session, loading, isAdmin } = useAuth()
+  const loc = useLocation()
+  if (loading) return <div className="wrap pad">Carregando…</div>
+  if (!session) return <Navigate to={`/entrar?volta=${encodeURIComponent(loc.pathname)}`} replace />
+  if (admin && !isAdmin) return <div className="wrap pad"><h2>Acesso restrito</h2></div>
+  return <>{children}</>
+}

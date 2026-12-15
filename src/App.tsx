@@ -1,0 +1,38 @@
+import { Route, Routes } from 'react-router-dom'
+import Layout from './components/Layout'
+import RequireAuth from './components/RequireAuth'
+import Pina from './pages/Pina'
+import Milena from './pages/Milena'
+import Arte from './pages/Arte'
+import Carrinho from './pages/Carrinho'
+import Checkout from './pages/Checkout'
+import { Entrar, Cadastro, RecuperarSenha, NovaSenha } from './pages/Auth'
+import MinhaConta from './pages/MinhaConta'
+import Retorno from './pages/Retorno'
+import Admin from './pages/Admin'
+import { Termos, Privacidade } from './pages/Legal'
+import NotFound from './pages/NotFound'
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Pina />} />
+        <Route path="milena" element={<Milena />} />
+        <Route path="arte/:slug" element={<Arte />} />
+        <Route path="carrinho" element={<Carrinho />} />
+        <Route path="checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
+        <Route path="entrar" element={<Entrar />} />
+        <Route path="cadastro" element={<Cadastro />} />
+        <Route path="recuperar-senha" element={<RecuperarSenha />} />
+        <Route path="nova-senha" element={<NovaSenha />} />
+        <Route path="minha-conta" element={<RequireAuth><MinhaConta /></RequireAuth>} />
+        <Route path="pedido/:resultado" element={<RequireAuth><Retorno /></RequireAuth>} />
+        <Route path="admin" element={<RequireAuth admin><Admin /></RequireAuth>} />
+        <Route path="termos" element={<Termos />} />
+        <Route path="privacidade" element={<Privacidade />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  )
+}

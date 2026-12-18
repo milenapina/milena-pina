@@ -17,6 +17,15 @@ npm run dev
 
 ## Supabase
 
+Projeto: **Pina Milena Pina** (`pihmvelkbnwlayqdkkwu`, organização LPX-SAAS, sa-east-1). Migrações e funções já aplicadas em 18/12/2026.
+
+Variáveis do site (Netlify → Site configuration → Environment variables):
+
+```
+VITE_SUPABASE_URL=https://pihmvelkbnwlayqdkkwu.supabase.co
+VITE_SUPABASE_ANON_KEY=sb_publishable_Tb33rOpJsSepRlXiVIM80g_zetl6uEQ
+```
+
 1. Aplicar as migrações de `supabase/migrations/` (em ordem).
 2. Publicar as funções: `mp-checkout`, `mp-webhook` (sem JWT, ver `supabase/config.toml`), `download-art`, `order-shipped`, `send-launch`.
 3. Segredos das funções (Dashboard → Edge Functions → Secrets):

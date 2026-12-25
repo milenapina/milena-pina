@@ -19,7 +19,7 @@ VITE_PREVIA=true npm run dev   # só as 4 artes de prévia, sem banco
 
 Projeto: **Pina Milena Pina** (`pihmvelkbnwlayqdkkwu`, organização LPX-SAAS, sa-east-1). Migrações e funções já aplicadas em 18/12/2026.
 
-A URL e a chave publishable já são o padrão em `src/lib/supabase.ts`; `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` só são necessárias para apontar para outro projeto.
+A URL e a chave publishable já são o padrão em `src/lib/supabase.ts`; `VITE_PINA_SUPABASE_URL` e `VITE_PINA_SUPABASE_KEY` só são necessárias para apontar para outro projeto.
 
 ## Publicar no Lovable (sem gastar créditos)
 

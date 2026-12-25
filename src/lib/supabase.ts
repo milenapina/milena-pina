@@ -1,9 +1,10 @@
 import { createClient } from '@supabase/supabase-js'
 
-// Valores públicos do projeto Supabase (a chave publishable pode ficar no navegador).
-// Ficam como padrão para o build funcionar em qualquer hospedagem, inclusive no Lovable, sem .env.
-export const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string) || 'https://pihmvelkbnwlayqdkkwu.supabase.co'
-const key = (import.meta.env.VITE_SUPABASE_ANON_KEY as string) || 'sb_publishable_Tb33rOpJsSepRlXiVIM80g_zetl6uEQ'
+// Valores públicos do projeto Supabase da Pina (a chave publishable pode ficar no navegador).
+// Nomes próprios de propósito: o Lovable grava VITE_SUPABASE_URL do banco interno dele no .env,
+// e o site precisa usar sempre o projeto pihmvelkbnwlayqdkkwu.
+export const SUPABASE_URL = (import.meta.env.VITE_PINA_SUPABASE_URL as string) || 'https://pihmvelkbnwlayqdkkwu.supabase.co'
+const key = (import.meta.env.VITE_PINA_SUPABASE_KEY as string) || 'sb_publishable_Tb33rOpJsSepRlXiVIM80g_zetl6uEQ'
 
 export const supabase = createClient(SUPABASE_URL, key, {
   auth: { persistSession: true, autoRefreshToken: true },

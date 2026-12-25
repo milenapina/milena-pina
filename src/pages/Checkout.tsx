@@ -12,16 +12,36 @@ const ERROS: Record<string, string> = {
   produto_indisponivel: 'Uma das artes do carrinho não está mais disponível. Remova-a e tente de novo.',
   quantidade_invalida: 'Quantidade inválida em um dos itens.',
   endereco_invalido: 'Confira o endereço de entrega.',
+  frete_invalido: 'O frete expirou ou mudou. Confira o CEP para recalcular.',
   nao_autenticado: 'Entre na sua conta para continuar.',
 }
+
+interface Cotacao { quote_id: string; cents: number; servico: string | null; prazo_dias: number | null; cep: string; telas: number }
 
 export default function Checkout() {
   const items = useCart()
   const settings = useSettings()
   const temTela = items.some((i) => i.format === 'tela')
   const subtotal = items.reduce((s, i) => s + i.unit_price_cents * i.quantity, 0)
-  const frete = temTela ? Number(settings.shipping_flat_cents || 0) : 0
+  const telas = items.filter((i) => i.format === 'tela').reduce((s, i) => s + i.quantity, 0)
   const [end, setEnd] = useState({ cep: '', rua: '', numero: '', complemento: '', bairro: '', cidade: '', uf: '' })
+  const [cot, setCot] = useState<Cotacao | null>(null)
+  const [cotando, setCotando] = useState(false)
+  const [erroFrete, setErroFrete] = useState('')
+  const cotValida = !!cot && cot.cep === onlyDigits(end.cep) && cot.telas === telas
+  const frete = temTela && cotValida ? cot!.cents : 0
+
+  async function cotar(cep: string) {
+    setErroFrete('')
+    if (!temTela || cep.length !== 8) return
+    setCotando(true)
+    const { data, error } = await supabase.functions.invoke('frete', {
+      body: { cep, itens: items.filter((i) => i.format === 'tela').map((i) => ({ product_id: i.product_id, quantity: i.quantity })) },
+    })
+    setCotando(false)
+    if (error || !data?.quote_id) { setCot(null); setErroFrete('Não foi possível calcular o frete para este CEP. Confira o número ou tente de novo.'); return }
+    setCot({ ...data, cep, telas })
+  }
   const [busy, setBusy] = useState(false)
   const [erro, setErro] = useState('')
   const set = (k: keyof typeof end) => (e: { target: { value: string } }) => setEnd({ ...end, [k]: e.target.value })
@@ -29,6 +49,7 @@ export default function Checkout() {
   async function buscaCep(v: string) {
     const cep = onlyDigits(v)
     if (cep.length !== 8) return
+    cotar(cep)
     try {
       const r = await fetch(`https://viacep.com.br/ws/${cep}/json/`)
       const j = await r.json()
@@ -40,7 +61,8 @@ export default function Checkout() {
     ev.preventDefault()
     setErro('')
     setBusy(true)
-    const shipping = temTela ? { ...end, cep: onlyDigits(end.cep), uf: end.uf.toUpperCase().trim() } : null
+    if (temTela && !cotValida) { setErro('Informe o CEP para calcular o frete.'); setBusy(false); return }
+    const shipping = temTela ? { ...end, cep: onlyDigits(end.cep), uf: end.uf.toUpperCase().trim(), quote_id: cot!.quote_id } : null
     const { data, error } = await supabase.rpc('create_order', {
       _items: items.map((i) => ({ product_id: i.product_id, format: i.format, quantity: i.quantity })),
       _shipping: shipping,
@@ -84,6 +106,9 @@ export default function Checkout() {
                 <label>Bairro<input required value={end.bairro} onChange={set('bairro')} /></label>
                 <label>Cidade<input required autoComplete="address-level2" value={end.cidade} onChange={set('cidade')} /></label>
               </div>
+              {cotando && <p className="small">Calculando o frete…</p>}
+              {erroFrete && <p className="err">{erroFrete}</p>}
+              {cotValida && <p className="okmsg">Frete {brl(cot!.cents)}{cot!.servico ? `, ${cot!.servico}` : ''}{cot!.prazo_dias ? `, entrega em até ${cot!.prazo_dias} dias úteis após o envio` : ''}.</p>}
               <p className="small">{settings.prazo_producao} O código de rastreio chega por e-mail.</p>
             </div>
           ) : (
@@ -103,11 +128,11 @@ export default function Checkout() {
           ))}
           <div className="totais">
             <div><span>Subtotal</span><span>{brl(subtotal)}</span></div>
-            {temTela && <div><span>Frete</span><span>{brl(frete)}</span></div>}
+            {temTela && <div><span>Frete</span><span>{cotValida ? brl(frete) : 'informe o CEP'}</span></div>}
             <div className="t"><span>Total</span><span>{brl(subtotal + frete)}</span></div>
           </div>
           {erro && <p className="err">{erro}</p>}
-          <button className="btn full" disabled={busy}>{busy ? 'Abrindo pagamento…' : 'Ir para o pagamento'}</button>
+          <button className="btn full" disabled={busy || cotando || (temTela && !cotValida)}>{busy ? 'Abrindo pagamento…' : 'Ir para o pagamento'}</button>
           <p className="small">Você será levado ao Mercado Pago (Pix, cartão ou boleto). Ao continuar você concorda com os <Link to="/termos">Termos de uso</Link>.</p>
         </div>
       </form>

@@ -28,7 +28,7 @@ export function useProducts() {
 export function useSettings() {
   const [s, setS] = useState<Record<string, string>>({})
   useEffect(() => {
-    if (SEM_BANCO) { setS({ shipping_flat_cents: '2500', prazo_producao: 'Produção em até 7 dias úteis após a confirmação do pagamento.' }); return }
+    if (SEM_BANCO) { setS({ shipping_flat_cents: '2500', prazo_producao: 'Produção em até 7 dias úteis após a confirmação do pagamento e entrega em até 15 dias após o envio.' }); return }
     supabase.from('settings').select('key,value').then(({ data }) => {
       setS(Object.fromEntries((data || []).map((r) => [r.key, r.value])))
     })

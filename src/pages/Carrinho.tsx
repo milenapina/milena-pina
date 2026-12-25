@@ -10,7 +10,6 @@ export default function Carrinho() {
   const settings = useSettings()
   const subtotal = items.reduce((s, i) => s + i.unit_price_cents * i.quantity, 0)
   const temTela = items.some((i) => i.format === 'tela')
-  const frete = temTela ? Number(settings.shipping_flat_cents || 0) : 0
 
   if (!items.length)
     return (
@@ -47,8 +46,8 @@ export default function Carrinho() {
         <div className="panel">
           <div className="totais">
             <div><span>Subtotal</span><span>{brl(subtotal)}</span></div>
-            {temTela && <div><span>Frete</span><span>{frete ? brl(frete) : 'calculado no pedido'}</span></div>}
-            <div className="t"><span>Total</span><span>{brl(subtotal + frete)}</span></div>
+            {temTela && <div><span>Frete</span><span>calculado pelo CEP</span></div>}
+            <div className="t"><span>Total</span><span>{brl(subtotal)}{temTela ? ' + frete' : ''}</span></div>
           </div>
           {temTela && <p className="small">{settings.prazo_producao}</p>}
           <button className="btn full" onClick={() => nav('/checkout')}>Finalizar compra</button>

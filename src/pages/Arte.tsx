@@ -53,7 +53,7 @@ export default function Arte() {
             </label>
             <label className={fmt === 'tela' ? 'on' : ''}>
               <input type="radio" name="f" checked={fmt === 'tela'} onChange={() => { setFmt('tela'); setView('tela') }} disabled={!p.price_tela_cents} />
-              <span><strong>Tela 15x15</strong><br /><span className="small">Canvas de borda grossa, sem moldura. + frete. {settings.prazo_producao}</span></span>
+              <span><strong>Tela 15x15</strong><br /><span className="small">Canvas de borda grossa, sem moldura. Frete calculado pelo CEP. {settings.prazo_producao}</span></span>
               <b>{p.price_tela_cents ? brl(p.price_tela_cents) : 'Em breve'}</b>
             </label>
           </fieldset>

@@ -212,28 +212,39 @@ function EditArte({ p, onClose }: { p: Partial<Product>; onClose: () => void }) 
   )
 }
 
+const CFG = [
+  { key: 'frete_minimo_cents', label: 'Frete mínimo (R$)', reais: true },
+  { key: 'shipping_flat_cents', label: 'Frete reserva, usado se o cálculo pelo CEP falhar (R$)', reais: true },
+  { key: 'frete_cep_origem', label: 'CEP de onde as telas saem', reais: false },
+  { key: 'frete_peso_kg', label: 'Peso de uma tela embalada (kg)', reais: false },
+  { key: 'frete_dimensoes_cm', label: 'Medidas da embalagem (largura x altura x comprimento, cm)', reais: false },
+] as const
+
 function Config() {
-  const [frete, setFrete] = useState('')
+  const [v, setV] = useState<Record<string, string>>({})
   const [prazo, setPrazo] = useState('')
   const [msg, setMsg] = useState('')
   useEffect(() => {
     supabase.from('settings').select('key,value').then(({ data }) => {
       const s = Object.fromEntries((data || []).map((r) => [r.key, r.value]))
-      setFrete(reais(Number(s.shipping_flat_cents || 0)))
+      setV(Object.fromEntries(CFG.map((c) => [c.key, c.reais ? reais(Number(s[c.key] || 0)) : s[c.key] || ''])))
       setPrazo(s.prazo_producao || '')
     })
   }, [])
   async function salvar() {
     const { error } = await supabase.from('settings').upsert([
-      { key: 'shipping_flat_cents', value: String(cents(frete) || 0) },
+      ...CFG.map((c) => ({ key: c.key, value: c.reais ? String(cents(v[c.key] || '') || 0) : (v[c.key] || '').trim() })),
       { key: 'prazo_producao', value: prazo },
     ])
     setMsg(error ? 'Erro ao salvar.' : 'Configurações salvas.')
   }
   return (
     <div className="panel stack">
-      <label>Frete fixo da tela (R$)<input inputMode="decimal" value={frete} onChange={(e) => setFrete(e.target.value)} /></label>
-      <label>Texto do prazo de produção<textarea rows={2} value={prazo} onChange={(e) => setPrazo(e.target.value)} /></label>
+      <p className="small">O frete das telas é calculado pelo CEP no Melhor Envio (a opção mais barata) e nunca fica abaixo do mínimo.</p>
+      {CFG.map((c) => (
+        <label key={c.key}>{c.label}<input inputMode={c.reais ? 'decimal' : 'text'} value={v[c.key] || ''} onChange={(e) => setV({ ...v, [c.key]: e.target.value })} /></label>
+      ))}
+      <label>Texto do prazo de produção e entrega<textarea rows={2} value={prazo} onChange={(e) => setPrazo(e.target.value)} /></label>
       {msg && <p className="okmsg">{msg}</p>}
       <div><button className="btn" onClick={salvar}>Salvar</button></div>
     </div>

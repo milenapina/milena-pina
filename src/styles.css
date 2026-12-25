@@ -135,7 +135,7 @@ form { display: grid; gap: var(--space-md); }
 body.art-hidden main { filter: blur(24px); }
 @media print {
   body * { visibility: hidden !important; }
-  body::after { content: "Pina: impressão não permitida. pina.milenapina.com.br"; visibility: visible; position: fixed; inset: 0; display: grid; place-items: center; font-size: 28px; color: var(--color-paper-deep); }
+  body::after { content: "Pina: impressão não permitida. milenapina.com.br"; visibility: visible; position: fixed; inset: 0; display: grid; place-items: center; font-size: 28px; color: var(--color-paper-deep); }
 }
 
 /* ---------- hero (Stage) ---------- */

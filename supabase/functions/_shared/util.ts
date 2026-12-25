@@ -15,7 +15,7 @@ export const env = (k: string) => {
   return v
 }
 
-export const SITE_URL = () => (Deno.env.get('SITE_URL') || 'https://pina.milenapina.com.br').replace(/\/$/, '')
+export const SITE_URL = () => (Deno.env.get('SITE_URL') || 'https://milenapina.com.br').replace(/\/$/, '')
 
 /** Cliente com chave de serviço (ignora RLS): só usar no servidor. */
 export const admin = (): SupabaseClient =>
@@ -56,7 +56,7 @@ export const layoutEmail = (titulo: string, corpo: string) => `<!doctype html><h
 <p style="margin:0 0 4px;font-size:28px;font-weight:bold;color:#ee8a74">Pina</p>
 <h1 style="margin:0 0 20px;font-size:24px;color:#f1e8dc">${titulo}</h1>
 <div style="font-size:16px;line-height:1.6;color:#f1e8dc">${corpo}</div>
-<p style="margin:28px 0 0;font-size:13px;color:#cdbfae">Dúvidas? Responda este e-mail ou chame no WhatsApp (19) 97813-1829.<br>pina.milenapina.com.br</p>
+<p style="margin:28px 0 0;font-size:13px;color:#cdbfae">Dúvidas? Responda este e-mail ou chame no WhatsApp (19) 97813-1829.<br>milenapina.com.br</p>
 </td></tr></table></td></tr></table></body></html>`
 
 export const botao = (href: string, txt: string) =>

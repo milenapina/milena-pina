@@ -269,7 +269,7 @@ function Lancamento() {
       <label>Assunto<input value={f.assunto} onChange={set('assunto')} /></label>
       <label>Texto<textarea rows={7} value={f.texto} onChange={set('texto')} /></label>
       <div className="two">
-        <label>Link do botão (https://…)<input value={f.link} onChange={set('link')} placeholder="https://pina.milenapina.com.br/arte/…" /></label>
+        <label>Link do botão (https://…)<input value={f.link} onChange={set('link')} placeholder="https://milenapina.com.br/arte/…" /></label>
         <label>Texto do botão<input value={f.rotulo} onChange={set('rotulo')} /></label>
       </div>
       {msg && <p className="okmsg">{msg}</p>}

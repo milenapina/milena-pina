@@ -1,4 +1,4 @@
-# Pina · pina.milenapina.com.br
+# Pina · milenapina.com.br
 
 Site da Pina (artes da Milena Pina) com loja, portal do cliente e painel admin.
 
@@ -25,8 +25,8 @@ A URL e a chave publishable já são o padrão em `src/lib/supabase.ts`; `VITE_P
 
 1. No projeto do Lovable, conectar o GitHub (cria um repositório novo).
 2. Enviar este código para esse repositório por `git push` (o Lovable sincroniza sozinho, sem créditos).
-3. Publish no Lovable, depois Domains → `pina.milenapina.com.br`.
-4. Na GoDaddy (DNS de milenapina.com.br): registro A `pina` → `185.158.133.1` e o TXT `_lovable.pina` que o Lovable mostrar.
+3. Publish no Lovable, depois Domains → `milenapina.com.br` (domínio principal, sem subdomínio).
+4. Na GoDaddy (DNS de milenapina.com.br): registros que o Lovable mostrar para o domínio raiz (A `@` → `185.158.133.1` e TXT `_lovable`).
 
 1. Aplicar as migrações de `supabase/migrations/` (em ordem).
 2. Publicar as funções: `frete`, `mp-checkout`, `mp-webhook` (sem JWT, ver `supabase/config.toml`), `download-art`, `order-shipped`, `send-launch`.
@@ -35,9 +35,9 @@ A URL e a chave publishable já são o padrão em `src/lib/supabase.ts`; `VITE_P
    - `MP_WEBHOOK_SECRET` (opcional, recomendado): assinatura secreta do webhook no painel do Mercado Pago.
    - `RESEND_API_KEY`: chave do Resend com o domínio milenapina.com.br verificado.
    - `MELHOR_ENVIO_TOKEN`: token do Melhor Envio (permissão shipping-calculate) para o frete por CEP. Sem ele, cobra o frete reserva (mínimo R$ 20).
-   - `SITE_URL`: `https://pina.milenapina.com.br`.
+   - `SITE_URL`: `https://milenapina.com.br`.
    - `EMAIL_FROM` (opcional): remetente, padrão `Pina · Milena Pina <contato@milenapina.com.br>`.
-4. Auth → URL Configuration: Site URL `https://pina.milenapina.com.br` e redirects `https://pina.milenapina.com.br/**`.
+4. Auth → URL Configuration: Site URL `https://milenapina.com.br` e redirects `https://milenapina.com.br/**`.
 5. Tornar admin: `insert into public.user_roles (user_id, role) select id, 'admin' from auth.users where email = '<email>';`
 
 ## Proteção das artes

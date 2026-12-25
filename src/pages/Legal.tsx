@@ -7,7 +7,7 @@ export function Termos() {
     <div className="wrap pad legal">
       <h1>Termos de uso</h1>
       <p className="small">Atualizado em {ATUALIZADO}.</p>
-      <p>Este site (pina.milenapina.com.br) é mantido por Milena Pina para a venda das artes da marca Pina. Ao criar uma conta ou fazer uma compra você concorda com estes termos.</p>
+      <p>Este site (milenapina.com.br) é mantido por Milena Pina para a venda das artes da marca Pina. Ao criar uma conta ou fazer uma compra você concorda com estes termos.</p>
       <h2>Compras e pagamento</h2>
       <p>Os pagamentos são processados pelo Mercado Pago. O pedido só é confirmado depois que o Mercado Pago aprova o pagamento. Os preços exibidos são em reais e podem mudar sem aviso, valendo sempre o preço do momento da compra.</p>
       <h2>Artes digitais</h2>

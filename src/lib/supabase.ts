@@ -1,9 +1,11 @@
 import { createClient } from '@supabase/supabase-js'
 
-const url = import.meta.env.VITE_SUPABASE_URL as string
-const key = import.meta.env.VITE_SUPABASE_ANON_KEY as string
+// Valores públicos do projeto Supabase (a chave publishable pode ficar no navegador).
+// Ficam como padrão para o build funcionar em qualquer hospedagem, inclusive no Lovable, sem .env.
+export const SUPABASE_URL = (import.meta.env.VITE_SUPABASE_URL as string) || 'https://pihmvelkbnwlayqdkkwu.supabase.co'
+const key = (import.meta.env.VITE_SUPABASE_ANON_KEY as string) || 'sb_publishable_Tb33rOpJsSepRlXiVIM80g_zetl6uEQ'
 
-export const supabase = createClient(url || 'http://localhost', key || 'missing', {
+export const supabase = createClient(SUPABASE_URL, key, {
   auth: { persistSession: true, autoRefreshToken: true },
 })
 

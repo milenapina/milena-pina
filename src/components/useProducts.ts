@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase, type Product } from '../lib/supabase'
 
 // Prévia local sem Supabase configurado (só em `npm run dev`): mostra as 4 artes iniciais.
-const SEM_BANCO = import.meta.env.DEV && !import.meta.env.VITE_SUPABASE_URL
+const SEM_BANCO = import.meta.env.VITE_PREVIA === 'true'
 const art = (n: number, title: string, slug: string, k: string, description: string): Product => ({
   id: `dev-${n}`, title, slug, description, art_image_url: `/img/wm-${k}.jpg`, mockup_image_url: `/img/wm-tela-${k}.jpg`,
   price_digital_cents: 1990, price_tela_cents: 18990, active: true, sort_order: n,

@@ -15,7 +15,7 @@ export default function Arte() {
   const [view, setView] = useState<'tela' | 'arte'>('arte')
 
   useEffect(() => {
-    if (import.meta.env.DEV && !import.meta.env.VITE_SUPABASE_URL) { setP(PREVIA.find((x) => x.slug === slug) || null); return }
+    if (import.meta.env.VITE_PREVIA === 'true') { setP(PREVIA.find((x) => x.slug === slug) || null); return }
     supabase.from('products').select('*').eq('slug', slug!).eq('active', true).maybeSingle()
       .then(({ data }) => setP((data as Product) || null))
   }, [slug])

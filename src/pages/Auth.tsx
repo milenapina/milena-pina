@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
-import { useAuth } from '../lib/auth'
+import { entrarComGoogle, useAuth } from '../lib/auth'
+import { useSettings } from '../components/useProducts'
 import { cpfValido, maskCPF, onlyDigits } from '../lib/cpf'
 
 function traduz(msg: string) {
@@ -12,6 +13,24 @@ function traduz(msg: string) {
   if (/rate limit/i.test(msg)) return 'Muitas tentativas. Aguarde alguns minutos e tente de novo.'
   if (/cpf/i.test(msg)) return 'CPF inválido ou já cadastrado.'
   return 'Algo deu errado. Tente novamente.'
+}
+
+/** Botão "Continuar com Google": só aparece quando o admin liga login_google nas configurações. */
+function BotaoGoogle({ volta }: { volta: string }) {
+  const cfg = useSettings()
+  const [erro, setErro] = useState('')
+  if (cfg.login_google !== 'true') return null
+  return (
+    <div className="oauth">
+      <button type="button" className="btn ghost" onClick={async () => {
+        setErro('')
+        const { error } = await entrarComGoogle(volta)
+        if (error) setErro('Não foi possível entrar com o Google agora. Use e-mail e senha.')
+      }}>Continuar com Google</button>
+      {erro && <p className="err">{erro}</p>}
+      <p className="small sep">ou com e-mail</p>
+    </div>
+  )
 }
 
 export function Entrar() {
@@ -37,6 +56,7 @@ export function Entrar() {
   return (
     <div className="wrap pad narrow app">
       <h1>Entrar</h1>
+      <BotaoGoogle volta={volta} />
       <form onSubmit={go}>
         <label>E-mail<input type="email" required autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} /></label>
         <label>Senha<input type="password" required autoComplete="current-password" value={senha} onChange={(e) => setSenha(e.target.value)} /></label>
@@ -98,6 +118,7 @@ export function Cadastro() {
     <div className="wrap pad narrow app">
       <h1>Criar conta</h1>
       <p className="small">Com a conta você acompanha seus pedidos, baixa suas artes digitais e compra de novo com facilidade.</p>
+      <BotaoGoogle volta={volta} />
       <form onSubmit={go}>
         <label>Nome completo<input required autoComplete="name" value={f.nome} onChange={set('nome')} /></label>
         <label>E-mail<input type="email" required autoComplete="email" value={f.email} onChange={set('email')} /></label>
@@ -162,6 +183,56 @@ export function NovaSenha() {
         <label>Repita a senha<input type="password" required minLength={8} autoComplete="new-password" value={s2} onChange={(e) => setS2(e.target.value)} /></label>
         {erro && <p className="err">{erro}</p>}
         <button className="btn">Salvar</button>
+      </form>
+    </div>
+  )
+}
+
+/** Quem entrou pelo Google completa nome, CPF e o aceite dos termos antes de comprar. */
+export function CompletarCadastro() {
+  const [q] = useSearchParams()
+  const volta = q.get('volta') || '/minha-conta'
+  const nav = useNavigate()
+  const { session, loading, incompleto, recarregarPerfil } = useAuth()
+  const [f, setF] = useState({ nome: '', cpf: '' })
+  const [termos, setTermos] = useState(false)
+  const [mkt, setMkt] = useState(true)
+  const [erro, setErro] = useState('')
+  const [busy, setBusy] = useState(false)
+
+  useEffect(() => {
+    if (loading) return
+    if (!session) { nav(`/entrar?volta=${encodeURIComponent(volta)}`, { replace: true }); return }
+    if (!incompleto) { nav(volta, { replace: true }); return }
+    const m = session.user.user_metadata || {}
+    setF((x) => ({ ...x, nome: x.nome || m.full_name || m.name || '' }))
+  }, [loading, session, incompleto, volta, nav])
+
+  async function go(e: FormEvent) {
+    e.preventDefault()
+    setErro('')
+    if (f.nome.trim().length < 3) return setErro('Informe seu nome completo.')
+    if (!cpfValido(f.cpf)) return setErro('CPF inválido.')
+    if (!termos) return setErro('Para continuar é preciso aceitar os Termos e a Política de Privacidade.')
+    setBusy(true)
+    const { error } = await supabase.rpc('completar_cadastro', { _nome: f.nome.trim(), _cpf: onlyDigits(f.cpf), _marketing: mkt, _aceitou: true })
+    setBusy(false)
+    if (error) return setErro(/cpf_em_uso/.test(error.message) ? 'Este CPF já tem cadastro com outro e-mail. Entre com esse e-mail ou fale conosco no WhatsApp.' : traduz(error.message))
+    recarregarPerfil()
+  }
+
+  if (loading || !session) return <div className="wrap pad app">Carregando…</div>
+  return (
+    <div className="wrap pad narrow app">
+      <h1>Complete seu cadastro</h1>
+      <p className="small">Falta pouco. Precisamos do seu CPF para emitir o pagamento e identificar seus pedidos. Ele não aparece para ninguém além de você.</p>
+      <form onSubmit={go}>
+        <label>Nome completo<input required autoComplete="name" value={f.nome} onChange={(e) => setF({ ...f, nome: e.target.value })} /></label>
+        <label>CPF<input required inputMode="numeric" value={f.cpf} onChange={(e) => setF({ ...f, cpf: maskCPF(e.target.value) })} placeholder="000.000.000-00" /></label>
+        <label className="check"><input type="checkbox" checked={termos} onChange={(e) => setTermos(e.target.checked)} /><span>Li e aceito os <Link to="/termos" target="_blank">Termos de uso</Link> e a <Link to="/privacidade" target="_blank">Política de Privacidade</Link>.</span></label>
+        <label className="check"><input type="checkbox" checked={mkt} onChange={(e) => setMkt(e.target.checked)} /><span>Quero receber por e-mail os lançamentos de novas artes e músicas.</span></label>
+        {erro && <p className="err">{erro}</p>}
+        <button className="btn" disabled={busy}>{busy ? 'Salvando…' : 'Continuar'}</button>
       </form>
     </div>
   )

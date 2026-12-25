@@ -6,7 +6,7 @@ import Milena from './pages/Milena'
 import Arte from './pages/Arte'
 import Carrinho from './pages/Carrinho'
 import Checkout from './pages/Checkout'
-import { Entrar, Cadastro, RecuperarSenha, NovaSenha } from './pages/Auth'
+import { Entrar, Cadastro, CompletarCadastro, RecuperarSenha, NovaSenha } from './pages/Auth'
 import MinhaConta from './pages/MinhaConta'
 import Retorno from './pages/Retorno'
 import Admin from './pages/Admin'
@@ -24,6 +24,7 @@ export default function App() {
         <Route path="checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
         <Route path="entrar" element={<Entrar />} />
         <Route path="cadastro" element={<Cadastro />} />
+        <Route path="completar-cadastro" element={<CompletarCadastro />} />
         <Route path="recuperar-senha" element={<RecuperarSenha />} />
         <Route path="nova-senha" element={<NovaSenha />} />
         <Route path="minha-conta" element={<RequireAuth><MinhaConta /></RequireAuth>} />

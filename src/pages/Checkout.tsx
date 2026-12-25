@@ -13,6 +13,7 @@ const ERROS: Record<string, string> = {
   quantidade_invalida: 'Quantidade inválida em um dos itens.',
   endereco_invalido: 'Confira o endereço de entrega.',
   frete_invalido: 'O frete expirou ou mudou. Confira o CEP para recalcular.',
+  cadastro_incompleto: 'Complete seu cadastro (CPF e termos) antes de finalizar a compra.',
   nao_autenticado: 'Entre na sua conta para continuar.',
 }
 

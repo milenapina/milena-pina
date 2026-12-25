@@ -307,3 +307,8 @@ address { font-style: normal; }
 .contacts strong { font-family: var(--font-display); font-weight: 400; font-size: var(--text-xl); line-height: 1.15; overflow-wrap: break-word; }
 @media (max-width: 60rem) { .contacts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 40rem) { .contacts { grid-template-columns: minmax(0, 1fr); } .contacts a { min-height: 0; padding-block: var(--space-md); } }
+
+/* Login com Google (aparece só quando login_google = true) */
+.oauth { display: grid; gap: var(--space-sm); margin-block: var(--space-md); }
+.oauth .btn { width: 100%; }
+.oauth .sep { text-align: center; margin: 0; }

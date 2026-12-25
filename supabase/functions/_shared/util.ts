@@ -39,7 +39,7 @@ export { esc }
 export async function enviaEmail(to: string, subject: string, html: string) {
   const key = Deno.env.get('RESEND_API_KEY')
   if (!key) { console.error('RESEND_API_KEY ausente: e-mail não enviado'); return false }
-  const from = Deno.env.get('EMAIL_FROM') || 'Pina · Milena Pina <contato@milenapina.com.br>'
+  const from = Deno.env.get('EMAIL_FROM') || 'Milena Pina <contato@milenapina.com.br>'
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },

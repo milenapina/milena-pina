@@ -27,7 +27,7 @@ Deno.serve(async (req) => {
     }
     const key = Deno.env.get('RESEND_API_KEY')
     if (!key) return json({ error: 'RESEND_API_KEY não configurada.' }, 500)
-    const from = Deno.env.get('EMAIL_FROM') || 'Pina · Milena Pina <contato@milenapina.com.br>'
+    const from = Deno.env.get('EMAIL_FROM') || 'Milena Pina <contato@milenapina.com.br>'
     let enviados = 0
     for (let i = 0; i < emails.length; i += 100) {
       const lote = emails.slice(i, i + 100).map((to) => ({ from, to: [to], subject: assunto.trim(), html, reply_to: 'contato@milenapina.com.br' }))

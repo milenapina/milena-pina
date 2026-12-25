@@ -36,7 +36,7 @@ A URL e a chave publishable já são o padrão em `src/lib/supabase.ts`; `VITE_P
    - `RESEND_API_KEY`: chave do Resend com o domínio milenapina.com.br verificado.
    - `MELHOR_ENVIO_TOKEN`: token do Melhor Envio (permissão shipping-calculate) para o frete por CEP. Sem ele, cobra o frete reserva (mínimo R$ 20).
    - `SITE_URL`: `https://milenapina.com.br`.
-   - `EMAIL_FROM` (opcional): remetente, padrão `Pina · Milena Pina <contato@milenapina.com.br>`.
+   - `EMAIL_FROM` (opcional): remetente, padrão `Milena Pina <contato@milenapina.com.br>`.
 4. Auth → URL Configuration: Site URL `https://milenapina.com.br` e redirects `https://milenapina.com.br/**`.
 5. Tornar admin: `insert into public.user_roles (user_id, role) select id, 'admin' from auth.users where email = '<email>';`
 

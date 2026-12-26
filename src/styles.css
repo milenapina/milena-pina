@@ -356,3 +356,15 @@ body.em-espera { overflow: hidden; }
 @keyframes espera-entra { from { opacity: 0; } }
 @keyframes espera-pulso { 50% { opacity: 0.45; } }
 @media (prefers-reduced-motion: reduce) { .pincelada .tinta { stroke-dasharray: none; animation: espera-pulso 2.4s ease-in-out infinite; } }
+
+/* Box: as artes de uma série num pacote só */
+.box { margin: var(--space-3xl) 0 0; }
+.box .art, .no-box .art { aspect-ratio: 1; }
+.box .art img, .no-box .art img { height: 100%; object-fit: cover; }
+.box .prices dd .small { font-weight: 400; margin-left: var(--space-xs); }
+.no-box { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-sm); }
+.no-box li > * { display: grid; gap: var(--space-xs); align-content: start; line-height: 1.3; }
+.no-box .art { border-radius: var(--radius-tile); }
+.formatos .preco { display: grid; justify-items: end; }
+.arquivos { gap: var(--space-xs); padding-left: var(--space-md); }
+.arquivos a { min-height: 44px; display: inline-flex; align-items: center; }

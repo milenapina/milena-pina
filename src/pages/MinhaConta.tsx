@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { Fragment, useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { supabase, type Order, type OrderItem, type Product } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
@@ -8,6 +8,7 @@ import { cart } from '../lib/cart'
 import { usePagamento } from '../components/EsperaPagamento'
 import { nomeVariacao } from '../lib/variacoes'
 
+interface Arquivo { title: string; url: string }
 interface Perfil { nome: string; email: string; cpf: string | null; telefone: string | null; marketing_opt_in: boolean }
 
 const PAGO = ['pago', 'em_producao', 'enviado', 'entregue']
@@ -23,6 +24,7 @@ export default function MinhaConta() {
   const [pedidos, setPedidos] = useState<Order[] | null>(null)
   const [msg, setMsg] = useState('')
   const [erro, setErro] = useState('')
+  const [arquivos, setArquivos] = useState<{ item: string; lista: Arquivo[]; faltam: number } | null>(null)
 
   useEffect(() => {
     const uid = session!.user.id
@@ -46,6 +48,8 @@ export default function MinhaConta() {
     setErro('')
     const { data, error } = await supabase.functions.invoke('download-art', { body: { order_item_id: it.id } })
     if (error || !data?.url) return setErro('O arquivo ainda não está disponível. Se o pagamento já foi aprovado, fale com a gente pelo WhatsApp.')
+    // box: um link por arte, porque o navegador bloqueia vários downloads de uma vez
+    if (data.arquivos?.length > 1 || data.faltam) return setArquivos({ item: it.id, lista: data.arquivos, faltam: data.faltam || 0 })
     window.location.href = data.url
   }
 
@@ -87,10 +91,18 @@ export default function MinhaConta() {
                 <span className={`status ${o.status}`}>{STATUS_LABEL[o.status]}</span>
               </header>
               {(o.order_items || []).map((it) => (
-                <div key={it.id} className="row between">
+                <Fragment key={it.id}>
+                <div className="row between">
                   <span>{it.quantity}× {it.title} <span className="small">({nomeVariacao(it)})</span></span>
                   {it.format === 'digital' && PAGO.includes(o.status) && <button className="btn sm" onClick={() => baixar(it)}>Baixar arquivo</button>}
                 </div>
+                {arquivos?.item === it.id && (
+                  <div className="stack arquivos" role="status">
+                    {arquivos.lista.map((a) => <a key={a.title} href={a.url}>Baixar {a.title}</a>)}
+                    <span className="small">{arquivos.faltam > 0 && 'O que falta será liberado em breve. '}Os links valem por 10 minutos; depois, clique em Baixar arquivo de novo.</span>
+                  </div>
+                )}
+                </Fragment>
               ))}
               {o.needs_shipping && o.status !== 'cancelado' && o.status !== 'aguardando_pagamento' && (
                 <ol className="timeline" aria-label="Andamento da tela">

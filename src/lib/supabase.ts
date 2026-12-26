@@ -39,8 +39,17 @@ export interface Product {
   mockup_image_url: string | null
   active: boolean
   sort_order: number
+  /** Texto como aparece no site, ex.: "Série Inquietações". Vazio: sem série. */
+  serie: string
   product_variants: Variant[]
+  /** Artes que vêm no box; vazio quando o produto é uma arte avulsa. */
+  box_items: { sort_order: number; arte: ArteDoBox | null }[]
 }
+
+export type ArteDoBox = Pick<Product, 'id' | 'title' | 'slug' | 'art_image_url' | 'active' | 'product_variants'>
+
+/** Produto com variações e, se for box, as artes dele. */
+export const PRODUTO = '*, product_variants(*), box_items!box_items_box_id_fkey(sort_order, arte:products!box_items_product_id_fkey(id, title, slug, art_image_url, active, product_variants(*)))'
 
 export interface OrderItem {
   id: string

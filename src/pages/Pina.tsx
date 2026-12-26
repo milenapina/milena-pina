@@ -6,7 +6,7 @@ import Contato from '../components/Contato'
 import { useProducts, useSettings } from '../components/useProducts'
 import { brl, wa } from '../lib/format'
 import type { Product } from '../lib/supabase'
-import { variacoesAtivas } from '../lib/variacoes'
+import { artesDoBox, precoSeparadas, variacoesAtivas } from '../lib/variacoes'
 
 const WA_PERSONALIZADA = 'Olá! Quero conversar sobre uma arte personalizada da Pina.'
 
@@ -27,7 +27,10 @@ function Offer({ p }: { p: Product }) {
           </div>
         )}
       </div>
-      <h3>{p.title}</h3>
+      <div>
+        {p.serie && <p className="small">{p.serie}</p>}
+        <h3>{p.title}</h3>
+      </div>
       <dl className="prices">
         {variacoes.map((v) => <Fragment key={v.id}><dt>{v.name}</dt><dd>{brl(v.price_cents)}</dd></Fragment>)}
         {variacoes.length === 0 && <dt>Em breve</dt>}
@@ -37,9 +40,36 @@ function Offer({ p }: { p: Product }) {
   )
 }
 
+/** Box: as artes de uma série num pacote só, em destaque abaixo das artes avulsas. */
+function Box({ p }: { p: Product }) {
+  return (
+    <article className="feat box">
+      <Link className="cover" to={`/arte/${p.slug}`} aria-label={p.title}>
+        <Art src={p.mockup_image_url || p.art_image_url} alt={`${p.title}: ${artesDoBox(p).map((a) => a.title).join(', ')}`} />
+      </Link>
+      <div className="text">
+        <div>
+          {p.serie && <p className="small">{p.serie}</p>}
+          <h3 className="feat-title">{p.title}</h3>
+        </div>
+        <p>{p.description}</p>
+        <dl className="prices">
+          {variacoesAtivas(p).map((v) => {
+            const soma = precoSeparadas(p, v)
+            return <Fragment key={v.id}><dt>{v.name}</dt><dd>{brl(v.price_cents)}{soma && <span className="small"> separadas, {brl(soma)}</span>}</dd></Fragment>
+          })}
+        </dl>
+        <Link className="btn" to={`/arte/${p.slug}`}>Quero o box</Link>
+      </div>
+    </article>
+  )
+}
+
 export default function Pina() {
   const { list, erro } = useProducts()
   const settings = useSettings()
+  const boxes = (list || []).filter((p) => artesDoBox(p).length)
+  const avulsas = (list || []).filter((p) => !artesDoBox(p).length)
 
   return (
     <>
@@ -66,7 +96,8 @@ export default function Pina() {
           {erro && <p className="err">Não foi possível carregar as artes agora. Tente novamente em instantes.</p>}
           {list === null
             ? <p className="small">Carregando as artes…</p>
-            : <div className="rail" tabIndex={0} role="region" aria-label="Artes à venda">{list.map((p) => <Offer key={p.id} p={p} />)}</div>}
+            : <div className="rail" tabIndex={0} role="region" aria-label="Artes à venda">{avulsas.map((p) => <Offer key={p.id} p={p} />)}</div>}
+          {boxes.map((p) => <Box key={p.id} p={p} />)}
         </div>
       </section>
 

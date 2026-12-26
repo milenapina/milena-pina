@@ -1,6 +1,7 @@
 // Compra de quem ainda não tem conta: numa confirmação só, cria a conta e o pedido.
 // Pública (verify_jwt = false). Não devolve sessão nem confirma o e-mail: a posse do e-mail é
 // provada pelo link de criar senha que enviamos. E-mail ou CPF já cadastrado precisa entrar.
+// Cupom não vale aqui: é só para quem já tem conta e entrou.
 import { admin, botao, cors, dentroDoLimite, enviaEmail, esc, json, layoutEmail, origem, SITE_URL } from '../_shared/util.ts'
 import { criarPagamento } from '../_shared/pagamento.ts'
 
@@ -34,12 +35,6 @@ Deno.serve(async (req) => {
     const b = await req.json()
     const db = admin()
     const quem = await origem(req)
-
-    if (b.acao === 'cupom') {
-      if (!(await dentroDoLimite(db, `cupom:${quem}`, 30))) return json({ error: 'muitas_tentativas' }, 429)
-      const { data, error } = await db.rpc('conferir_cupom', { _code: String(b.cupom || ''), _items: b.itens })
-      return error ? json({ error: error.message }, 400) : json(data)
-    }
 
     const chave = String(b.chave || '')
     if (!UUID.test(chave)) return json({ error: 'dados_invalidos' }, 400)
@@ -81,7 +76,7 @@ Deno.serve(async (req) => {
     }
 
     const { data: pedido, error } = await db.rpc('create_order_para', {
-      _uid: novo.user.id, _items: b.itens, _shipping: b.entrega ?? null, _cupom: b.cupom || null, _chave: chave,
+      _uid: novo.user.id, _items: b.itens, _shipping: b.entrega ?? null, _cupom: null, _chave: chave,
     })
     if (error) {
       // sem pedido não fica conta: a pessoa corrige e confirma de novo

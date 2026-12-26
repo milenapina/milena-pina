@@ -5,7 +5,7 @@ Site da Pina (artes da Milena Pina) com loja, portal do cliente e painel admin.
 - **Front:** Vite + React + TypeScript (`src/`), hospedado no Lovable (publicação do projeto sincronizado com o GitHub). Também roda em qualquer Apache (`public/.htaccess`).
 - **Banco, login e arquivos:** Supabase (`supabase/migrations/`).
 - **Pagamento:** Mercado Pago Checkout Pro (`supabase/functions/mp-checkout`, `mp-webhook`).
-- **Compra sem conta:** no checkout, quem não entrou informa nome, CPF, e-mail e entrega; `comprar-sem-conta` cria a conta e o pedido juntos e envia o link para criar a senha. E-mail ou CPF já cadastrado precisa entrar.
+- **Compra sem conta:** no checkout, quem não entrou informa nome, CPF, e-mail e entrega; `comprar-sem-conta` cria a conta e o pedido juntos e envia o link para criar a senha. E-mail ou CPF já cadastrado precisa entrar. Cupom só para quem entrou na conta.
 - **E-mails:** Resend (compra aprovada, conta criada na compra, arte enviada, lançamentos).
 
 ## Rodar local

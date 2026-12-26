@@ -52,7 +52,7 @@ export default function Carrinho() {
           </div>
           {temTela && <p className="small">{settings.prazo_producao} O prazo de entrega é calculado pelo CEP na próxima etapa.</p>}
           <button className="btn full" onClick={() => nav('/checkout')}>Finalizar compra</button>
-          <p className="small">Tem cupom? Você aplica na próxima etapa. Pagamento por Pix, cartão ou boleto pelo Mercado Pago.</p>
+          <p className="small">Tem cupom? Entre na sua conta e aplique na próxima etapa. Pagamento por Pix, cartão ou boleto pelo Mercado Pago.</p>
         </div>
       </div>
     </div>

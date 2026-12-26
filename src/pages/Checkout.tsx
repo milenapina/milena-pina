@@ -88,25 +88,25 @@ export default function Checkout() {
   async function aplicarCupom(cod: string) {
     if (!cod.trim()) return
     setErroCupom(''); setConferindo(true)
-    const r = visitante
-      ? await semConta<Cupom>({ acao: 'cupom', cupom: cod, itens: itensRpc })
-      : await supabase.rpc('conferir_cupom', { _code: cod, _items: itensRpc }).then(({ data, error }) => ({ data: data as Cupom | null, motivo: error?.message }))
+    const { data, error } = await supabase.rpc('conferir_cupom', { _code: cod, _items: itensRpc })
     setConferindo(false)
-    if (!r.data) {
-      const k = acheErro(r.motivo)
+    if (error || !data) {
+      const k = acheErro(error?.message)
       setCupom(null)
       setErroCupom(k ? ERROS[k] : 'Não foi possível conferir o cupom. Tente de novo.')
       return
     }
-    setCupom(r.data); setCodigo('')
+    setCupom(data as Cupom); setCodigo('')
   }
   // o carrinho pode mudar em outra aba: recalcula o desconto
   useEffect(() => { if (cupom) aplicarCupom(cupom.code) }, [itensKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  // cupom é só para quem tem conta: se a sessão cair, o desconto sai
+  useEffect(() => { if (visitante) setCupom(null) }, [visitante])
   const pagamento = usePagamento()
   const [erro, setErro] = useState<ReactNode>('')
   // Repetir a mesma confirmação (conexão que caiu) reaproveita o pedido; mudou a compra, muda a chave.
   const cepLimpo = onlyDigits(end.cep)
-  const chave = useMemo(() => crypto.randomUUID(), [itensKey, cupom?.code, cepLimpo, eu.email]) // eslint-disable-line react-hooks/exhaustive-deps
+  const chave = useMemo(() => crypto.randomUUID(), [itensKey, cepLimpo, eu.email]) // eslint-disable-line react-hooks/exhaustive-deps
   const set = (k: keyof typeof end) => (e: { target: { value: string } }) => setEnd({ ...end, [k]: e.target.value })
 
   async function buscaCep(v: string) {
@@ -129,7 +129,7 @@ export default function Checkout() {
     if (!pagamento.registrando()) return
     const shipping = temTela ? { ...end, cep: onlyDigits(end.cep), uf: end.uf.toUpperCase().trim(), quote_id: cot!.quote_id } : null
     const r = visitante
-      ? await semConta<{ ok: boolean }>({ acao: 'comprar', chave, nome: eu.nome.trim(), email: eu.email.trim(), cpf: onlyDigits(eu.cpf), aceitou: eu.termos, itens: itensRpc, entrega: shipping, cupom: cupom?.code ?? null })
+      ? await semConta<{ ok: boolean }>({ acao: 'comprar', chave, nome: eu.nome.trim(), email: eu.email.trim(), cpf: onlyDigits(eu.cpf), aceitou: eu.termos, itens: itensRpc, entrega: shipping })
       : await supabase.rpc('create_order', { _items: itensRpc, _shipping: shipping, _cupom: cupom?.code ?? null })
         .then(({ data, error }) => ({ data: data as string | null, motivo: error?.message }))
     if (!r.data) {
@@ -203,7 +203,9 @@ export default function Checkout() {
               <span>{brl(i.unit_price_cents * i.quantity)}</span>
             </div>
           ))}
-          {cupom ? (
+          {visitante ? (
+            <p className="small">Tem cupom de desconto? Ele vale para quem tem conta: <Link to="/entrar?volta=/checkout">entre</Link> ou <Link to="/cadastro?volta=/checkout">cadastre-se</Link> para usar.</p>
+          ) : cupom ? (
             <p className="okmsg">Cupom {cupom.code} aplicado{cupom.kind === 'percentual' ? `: ${cupom.value}% ${cupom.all_products ? 'nas artes' : 'nas artes participantes'}` : ''}. <button type="button" className="link" onClick={() => setCupom(null)}>Remover</button></p>
           ) : (
             <label>Cupom de desconto

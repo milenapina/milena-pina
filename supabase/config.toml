@@ -1,3 +1,10 @@
-# Somente o webhook do Mercado Pago é chamado sem login (ele confere o pagamento na API do MP).
+# Chamadas sem login. O webhook confere o pagamento na API do MP; frete e comprar-sem-conta atendem
+# visitantes e fazem a própria conferência (login quando há, limite por hora quando não há).
 [functions.mp-webhook]
+verify_jwt = false
+
+[functions.frete]
+verify_jwt = false
+
+[functions.comprar-sem-conta]
 verify_jwt = false

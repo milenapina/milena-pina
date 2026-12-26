@@ -29,6 +29,20 @@ export async function usuario(req: Request) {
   return data.user ?? null
 }
 
+/** Identifica quem chama sem login, sem guardar o IP em claro. */
+export async function origem(req: Request) {
+  const ip = req.headers.get('cf-connecting-ip') || (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'sem-ip'
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${env('SUPABASE_SERVICE_ROLE_KEY')}:${ip}`))
+  return [...new Uint8Array(h)].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/** Conta uma tentativa e diz se ainda está dentro do limite por hora. */
+export async function dentroDoLimite(db: SupabaseClient, chave: string, max: number) {
+  const { data, error } = await db.rpc('dentro_do_limite', { _chave: chave, _max: max, _janela: '1 hour' })
+  if (error) throw error
+  return data === true
+}
+
 export const brl = (cents: number) =>
   (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 

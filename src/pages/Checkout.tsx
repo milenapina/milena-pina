@@ -1,9 +1,10 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { cart, itemKey, useCart } from '../lib/cart'
 import { brl } from '../lib/format'
 import { nomeVariacao } from '../lib/variacoes'
-import { maskCEP, onlyDigits } from '../lib/cpf'
+import { useAuth } from '../lib/auth'
+import { cpfValido, maskCEP, maskCPF, onlyDigits } from '../lib/cpf'
 import { supabase } from '../lib/supabase'
 import { usePagamento } from '../components/EsperaPagamento'
 import { useSettings } from '../components/useProducts'
@@ -20,6 +21,26 @@ const ERROS: Record<string, string> = {
   cupom_esgotado: 'Este cupom já atingiu o limite de usos.',
   cupom_nao_se_aplica: 'Este cupom não vale para as artes do carrinho.',
   nao_autenticado: 'Entre na sua conta para continuar.',
+  nome_invalido: 'Informe seu nome completo.',
+  email_invalido: 'Confira o e-mail informado.',
+  cpf_invalido: 'CPF inválido.',
+  termos_obrigatorios: 'Para continuar é preciso aceitar os Termos e a Política de Privacidade.',
+  muitas_tentativas: 'Foram muitas tentativas seguidas. Aguarde um pouco e tente de novo.',
+}
+
+/** Compra de quem não entrou: função pública do servidor. O motivo da recusa vem no corpo da resposta. */
+async function semConta<T>(body: Record<string, unknown>): Promise<{ data: T | null; motivo?: string }> {
+  const { data, error } = await supabase.functions.invoke('comprar-sem-conta', { body })
+  if (!error) return { data: data as T }
+  const r = error.context as Response | undefined
+  const j = typeof r?.json === 'function' ? await r.json().catch(() => null) : null
+  return { data: null, motivo: j?.error }
+}
+
+const entrar = <Link to="/entrar?volta=/checkout">Entre na sua conta</Link>
+const JA_TEM: Record<string, ReactNode> = {
+  email_em_uso: <>Este e-mail já tem conta. {entrar} para continuar; seu carrinho fica guardado. Se ainda não criou a senha, use <Link to="/recuperar-senha">Esqueci minha senha</Link>.</>,
+  cpf_em_uso: <>Este CPF já tem conta com outro e-mail. {entrar} para continuar; seu carrinho fica guardado.</>,
 }
 
 const acheErro = (msg?: string) => Object.keys(ERROS).find((k) => msg?.includes(k))
@@ -31,6 +52,9 @@ interface Cotacao { quote_id: string; cents: number; servico: string | null; pra
 const prazoEntrega = (dias: number | null) => (dias ? `${dias} ${dias === 1 ? 'dia útil' : 'dias úteis'}` : '15 dias')
 
 export default function Checkout() {
+  const { session } = useAuth()
+  const visitante = !session
+  const [eu, setEu] = useState({ nome: '', email: '', cpf: '', termos: false })
   const items = useCart()
   const settings = useSettings()
   const temTela = items.some((i) => i.format === 'tela')
@@ -64,20 +88,25 @@ export default function Checkout() {
   async function aplicarCupom(cod: string) {
     if (!cod.trim()) return
     setErroCupom(''); setConferindo(true)
-    const { data, error } = await supabase.rpc('conferir_cupom', { _code: cod, _items: itensRpc })
+    const r = visitante
+      ? await semConta<Cupom>({ acao: 'cupom', cupom: cod, itens: itensRpc })
+      : await supabase.rpc('conferir_cupom', { _code: cod, _items: itensRpc }).then(({ data, error }) => ({ data: data as Cupom | null, motivo: error?.message }))
     setConferindo(false)
-    if (error || !data) {
-      const k = acheErro(error?.message)
+    if (!r.data) {
+      const k = acheErro(r.motivo)
       setCupom(null)
       setErroCupom(k ? ERROS[k] : 'Não foi possível conferir o cupom. Tente de novo.')
       return
     }
-    setCupom(data as Cupom); setCodigo('')
+    setCupom(r.data); setCodigo('')
   }
   // o carrinho pode mudar em outra aba: recalcula o desconto
   useEffect(() => { if (cupom) aplicarCupom(cupom.code) }, [itensKey]) // eslint-disable-line react-hooks/exhaustive-deps
   const pagamento = usePagamento()
-  const [erro, setErro] = useState('')
+  const [erro, setErro] = useState<ReactNode>('')
+  // Repetir a mesma confirmação (conexão que caiu) reaproveita o pedido; mudou a compra, muda a chave.
+  const cepLimpo = onlyDigits(end.cep)
+  const chave = useMemo(() => crypto.randomUUID(), [itensKey, cupom?.code, cepLimpo, eu.email]) // eslint-disable-line react-hooks/exhaustive-deps
   const set = (k: keyof typeof end) => (e: { target: { value: string } }) => setEnd({ ...end, [k]: e.target.value })
 
   async function buscaCep(v: string) {
@@ -95,23 +124,24 @@ export default function Checkout() {
     ev.preventDefault()
     setErro('')
     if (temTela && !cotValida) { setErro('Informe o CEP para calcular o frete.'); return }
+    if (visitante && eu.nome.trim().length < 3) { setErro(ERROS.nome_invalido); return }
+    if (visitante && !cpfValido(eu.cpf)) { setErro(ERROS.cpf_invalido); return }
     if (!pagamento.registrando()) return
     const shipping = temTela ? { ...end, cep: onlyDigits(end.cep), uf: end.uf.toUpperCase().trim(), quote_id: cot!.quote_id } : null
-    const { data, error } = await supabase.rpc('create_order', {
-      _items: itensRpc,
-      _shipping: shipping,
-      _cupom: cupom?.code ?? null,
-    })
-    if (error || !data) {
-      const k = acheErro(error?.message)
+    const r = visitante
+      ? await semConta<{ ok: boolean }>({ acao: 'comprar', chave, nome: eu.nome.trim(), email: eu.email.trim(), cpf: onlyDigits(eu.cpf), aceitou: eu.termos, itens: itensRpc, entrega: shipping, cupom: cupom?.code ?? null })
+      : await supabase.rpc('create_order', { _items: itensRpc, _shipping: shipping, _cupom: cupom?.code ?? null })
+        .then(({ data, error }) => ({ data: data as string | null, motivo: error?.message }))
+    if (!r.data) {
+      const k = acheErro(r.motivo)
       if (k?.startsWith('cupom_')) setCupom(null)
       if (k === 'frete_invalido') setCot(null)
-      setErro(k ? ERROS[k] : 'Não foi possível criar o pedido. Tente novamente.')
+      setErro((r.motivo && JA_TEM[r.motivo]) || (k ? ERROS[k] : 'Não foi possível criar o pedido. Tente novamente.'))
       pagamento.cancelar()
       return
     }
     cart.clear()
-    await pagamento.abrir(data as string)
+    await (visitante ? pagamento.abrirVisitante(chave) : pagamento.abrir(r.data as string))
   }
 
   // Com o pedido criado o carrinho esvazia, mas a tela de espera continua até o Mercado Pago abrir.
@@ -125,6 +155,18 @@ export default function Checkout() {
       <h1>Finalizar compra</h1>
       <form className="checkout" onSubmit={finalizar}>
         <div className="stack">
+          {visitante && (
+            <div className="panel stack">
+              <h3>Seus dados</h3>
+              <p className="small">Já tem conta? {entrar}. Se é sua primeira compra, preencha abaixo: ao confirmar, criamos sua conta e o seu pedido.</p>
+              <label>Nome completo<input required autoComplete="name" value={eu.nome} onChange={(e) => setEu({ ...eu, nome: e.target.value })} /></label>
+              <div className="two">
+                <label>CPF<input required inputMode="numeric" value={eu.cpf} onChange={(e) => setEu({ ...eu, cpf: maskCPF(e.target.value) })} placeholder="000.000.000-00" /></label>
+                <label>E-mail<input type="email" required autoComplete="email" value={eu.email} onChange={(e) => setEu({ ...eu, email: e.target.value })} /></label>
+              </div>
+              <p className="small">Confira o e-mail: é por ele que você recebe a compra e o link para criar sua senha.</p>
+            </div>
+          )}
           {temTela ? (
             <div className="panel stack">
               <h3>Endereço de entrega</h3>
@@ -179,9 +221,10 @@ export default function Checkout() {
             {temTela && <div><span>Frete</span><span>{cotValida ? brl(frete) : 'informe o CEP'}</span></div>}
             <div className="t"><span>Total</span><span>{brl(subtotal - desconto + frete)}</span></div>
           </div>
-          {erro && <p className="err">{erro}</p>}
-          <button className="btn full" disabled={pagamento.ativo || cotando || conferindo || (temTela && !cotValida)}>Ir para o pagamento</button>
-          <p className="small">Você será levado ao Mercado Pago (Pix, cartão ou boleto). Ao continuar você concorda com os <Link to="/termos">Termos de uso</Link>.</p>
+          {visitante && <label className="check"><input type="checkbox" required checked={eu.termos} onChange={(e) => setEu({ ...eu, termos: e.target.checked })} /><span>Li e aceito os <Link to="/termos" target="_blank">Termos de uso</Link> e a <Link to="/privacidade" target="_blank">Política de Privacidade</Link>.</span></label>}
+          {erro && <p className="err" role="alert">{erro}</p>}
+          <button className="btn full" disabled={pagamento.ativo || cotando || conferindo || (temTela && !cotValida)}>{visitante ? 'Criar conta e ir para o pagamento' : 'Ir para o pagamento'}</button>
+          <p className="small">Você será levado ao Mercado Pago (Pix, cartão ou boleto).{!visitante && <> Ao continuar você concorda com os <Link to="/termos">Termos de uso</Link>.</>}</p>
         </div>
       </form>
     </div>

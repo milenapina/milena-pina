@@ -1,5 +1,6 @@
 // Cota o frete das telas pelo CEP (Melhor Envio), aplica o mínimo e grava a cotação para o pedido.
-import { admin, cors, json, usuario } from '../_shared/util.ts'
+// Atende também quem ainda não tem conta (verify_jwt = false), com limite por hora.
+import { admin, cors, dentroDoLimite, json, origem, usuario } from '../_shared/util.ts'
 
 interface Variacao { id: string; product_id: string; price_cents: number; weight_kg: number | null; width_cm: number | null; height_cm: number | null; length_cm: number | null }
 
@@ -9,12 +10,12 @@ Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   try {
     const user = await usuario(req)
-    if (!user) return json({ error: 'Entre na sua conta.' }, 401)
     const { cep: cepIn, itens } = await req.json()
     const cep = String(cepIn || '').replace(/\D/g, '')
     if (!/^\d{8}$/.test(cep)) return json({ error: 'CEP inválido.' }, 400)
 
     const db = admin()
+    if (!user && !(await dentroDoLimite(db, `frete:${await origem(req)}`, 60))) return json({ error: 'Muitas tentativas. Aguarde um pouco.' }, 429)
     const pedidos = (Array.isArray(itens) ? itens : []).slice(0, 50) as { variant_id?: string; product_id?: string; quantity: number }[]
     const vids = pedidos.map((i) => i.variant_id).filter(Boolean) as string[]
     // sem variant_id (versão anterior do site): a variação física padrão da arte
@@ -44,13 +45,13 @@ Deno.serve(async (req) => {
     const cfg = Object.fromEntries((cfgRows || []).map((r: { key: string; value: string }) => [r.key, r.value]))
     const minimo = Number(cfg.frete_minimo_cents || 2000)
     const reserva = Math.max(minimo, Number(cfg.shipping_flat_cents || minimo))
-    const origem = String(cfg.frete_cep_origem || '').replace(/\D/g, '')
+    const origemCep = String(cfg.frete_cep_origem || '').replace(/\D/g, '')
     const [w, h, l] = String(cfg.frete_dimensoes_cm || '15x15x4').split('x').map(Number)
     const peso = Number(cfg.frete_peso_kg || 0.35)
 
     let cents = reserva, servico = 'Frete padrão', prazo: number | null = null, origemCalculo = 'reserva'
     const token = Deno.env.get('MELHOR_ENVIO_TOKEN')
-    if (token && /^\d{8}$/.test(origem)) {
+    if (token && /^\d{8}$/.test(origemCep)) {
       try {
         const r = await fetch(ME_URL, {
           method: 'POST',
@@ -59,7 +60,7 @@ Deno.serve(async (req) => {
             'User-Agent': 'Pina loja (contato@milenapina.com.br)',
           },
           body: JSON.stringify({
-            from: { postal_code: origem },
+            from: { postal_code: origemCep },
             to: { postal_code: cep },
             products: linhas.map(({ v, q }) => ({
               id: v.id, width: Number(v.width_cm) || w || 15, height: Number(v.height_cm) || h || 15, length: Number(v.length_cm) || l || 4,
@@ -83,7 +84,7 @@ Deno.serve(async (req) => {
     cents = Math.max(minimo, cents)
 
     const { data: q, error } = await db.from('shipping_quotes')
-      .insert({ user_id: user.id, cep, telas, itens_key, cents, servico, prazo_dias: prazo }).select('id').single()
+      .insert({ user_id: user?.id ?? null, cep, telas, itens_key, cents, servico, prazo_dias: prazo }).select('id').single()
     if (error) throw error
     return json({ quote_id: q.id, cents, servico, prazo_dias: prazo, origem: origemCalculo })
   } catch (e) {

@@ -5,7 +5,7 @@ import { brl } from '../lib/format'
 import { nomeVariacao } from '../lib/variacoes'
 import { maskCEP, onlyDigits } from '../lib/cpf'
 import { supabase } from '../lib/supabase'
-import { pagarPedido } from '../lib/pagar'
+import { usePagamento } from '../components/EsperaPagamento'
 import { useSettings } from '../components/useProducts'
 
 const ERROS: Record<string, string> = {
@@ -76,7 +76,7 @@ export default function Checkout() {
   }
   // o carrinho pode mudar em outra aba: recalcula o desconto
   useEffect(() => { if (cupom) aplicarCupom(cupom.code) }, [itensKey]) // eslint-disable-line react-hooks/exhaustive-deps
-  const [busy, setBusy] = useState(false)
+  const pagamento = usePagamento()
   const [erro, setErro] = useState('')
   const set = (k: keyof typeof end) => (e: { target: { value: string } }) => setEnd({ ...end, [k]: e.target.value })
 
@@ -94,8 +94,8 @@ export default function Checkout() {
   async function finalizar(ev: FormEvent) {
     ev.preventDefault()
     setErro('')
-    setBusy(true)
-    if (temTela && !cotValida) { setErro('Informe o CEP para calcular o frete.'); setBusy(false); return }
+    if (temTela && !cotValida) { setErro('Informe o CEP para calcular o frete.'); return }
+    if (!pagamento.registrando()) return
     const shipping = temTela ? { ...end, cep: onlyDigits(end.cep), uf: end.uf.toUpperCase().trim(), quote_id: cot!.quote_id } : null
     const { data, error } = await supabase.rpc('create_order', {
       _items: itensRpc,
@@ -107,22 +107,20 @@ export default function Checkout() {
       if (k?.startsWith('cupom_')) setCupom(null)
       if (k === 'frete_invalido') setCot(null)
       setErro(k ? ERROS[k] : 'Não foi possível criar o pedido. Tente novamente.')
-      setBusy(false)
+      pagamento.cancelar()
       return
     }
     cart.clear()
-    try {
-      await pagarPedido(data as string)
-    } catch {
-      setErro('Pedido criado, mas o pagamento não abriu. Você pode pagar pela página Minha conta.')
-      setBusy(false)
-    }
+    await pagamento.abrir(data as string)
   }
 
+  // Com o pedido criado o carrinho esvazia, mas a tela de espera continua até o Mercado Pago abrir.
+  if (pagamento.ativo && !items.length) return <>{pagamento.tela}</>
   if (!items.length)
-    return <div className="wrap pad app"><h1>Finalizar compra</h1><p>Seu carrinho está vazio.</p><Link className="btn" to="/minha-conta">Ver meus pedidos</Link></div>
+    return <div className="wrap pad app"><h1>Finalizar compra</h1><p>Seu carrinho está vazio. Se você saiu antes de pagar, o pedido está salvo em Minha conta.</p><Link className="btn" to="/minha-conta">Ver meus pedidos</Link></div>
 
   return (
+    <>{pagamento.tela}
     <div className="wrap pad app">
       <h1>Finalizar compra</h1>
       <form className="checkout" onSubmit={finalizar}>
@@ -182,10 +180,11 @@ export default function Checkout() {
             <div className="t"><span>Total</span><span>{brl(subtotal - desconto + frete)}</span></div>
           </div>
           {erro && <p className="err">{erro}</p>}
-          <button className="btn full" disabled={busy || cotando || conferindo || (temTela && !cotValida)}>{busy ? 'Abrindo pagamento…' : 'Ir para o pagamento'}</button>
+          <button className="btn full" disabled={pagamento.ativo || cotando || conferindo || (temTela && !cotValida)}>Ir para o pagamento</button>
           <p className="small">Você será levado ao Mercado Pago (Pix, cartão ou boleto). Ao continuar você concorda com os <Link to="/termos">Termos de uso</Link>.</p>
         </div>
       </form>
     </div>
+    </>
   )
 }

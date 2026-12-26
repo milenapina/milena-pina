@@ -29,6 +29,20 @@ export async function usuario(req: Request) {
   return data.user ?? null
 }
 
+/** Identifica quem chama sem login, sem guardar o IP em claro. */
+export async function origem(req: Request) {
+  const ip = req.headers.get('cf-connecting-ip') || (req.headers.get('x-forwarded-for') || '').split(',')[0].trim() || 'sem-ip'
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${env('SUPABASE_SERVICE_ROLE_KEY')}:${ip}`))
+  return [...new Uint8Array(h)].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('')
+}
+
+/** Conta uma tentativa e diz se ainda está dentro do limite por hora. */
+export async function dentroDoLimite(db: SupabaseClient, chave: string, max: number) {
+  const { data, error } = await db.rpc('dentro_do_limite', { _chave: chave, _max: max, _janela: '1 hour' })
+  if (error) throw error
+  return data === true
+}
+
 export const brl = (cents: number) =>
   (cents / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
 
@@ -59,7 +73,7 @@ export const layoutEmail = (titulo: string, corpo: string) => `<!doctype html><h
 ${logoEmail}
 <h1 style="margin:0 0 20px;font-size:24px;color:#f1e8dc">${titulo}</h1>
 <div style="font-size:16px;line-height:1.6;color:#f1e8dc">${corpo}</div>
-<p style="margin:28px 0 0;font-size:13px;color:#cdbfae">Dúvidas? Responda este e-mail ou chame no WhatsApp (19) 97813-1829.<br>milenapina.com.br</p>
+<p style="margin:28px 0 0;font-size:13px;color:#cdbfae">Dúvidas? Responda este e-mail ou chame no WhatsApp (19) 97813-1829.<br><a href="https://milenapina.com.br" style="color:#cdbfae">milenapina.com.br</a></p>
 </td></tr></table></td></tr></table></body></html>`
 
 export const botao = (href: string, txt: string) =>

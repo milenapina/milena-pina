@@ -40,14 +40,14 @@ export default function App() {
         <Route path="milena" element={<Milena />} />
         <Route path="arte/:slug" element={<Arte />} />
         <Route path="carrinho" element={<Carrinho />} />
-        <Route path="checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
+        <Route path="checkout" element={<RequireAuth visitante><Checkout /></RequireAuth>} />
         <Route path="entrar" element={<Entrar />} />
         <Route path="cadastro" element={<Cadastro />} />
         <Route path="completar-cadastro" element={<CompletarCadastro />} />
         <Route path="recuperar-senha" element={<RecuperarSenha />} />
         <Route path="nova-senha" element={<NovaSenha />} />
         <Route path="minha-conta" element={<RequireAuth><MinhaConta /></RequireAuth>} />
-        <Route path="pedido/:resultado" element={<RequireAuth><Retorno /></RequireAuth>} />
+        <Route path="pedido/:resultado" element={<Retorno />} />
         <Route path="admin" element={<RequireAuth admin><Admin /></RequireAuth>} />
         <Route path="termos" element={<Termos />} />
         <Route path="privacidade" element={<Privacidade />} />

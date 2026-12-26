@@ -49,14 +49,17 @@ export async function enviaEmail(to: string, subject: string, html: string) {
   return r.ok
 }
 
-/** Moldura dos e-mails, nas cores da Pina. */
+/** Logo oficial no topo dos e-mails. Endereço fixo: precisa abrir de qualquer caixa de entrada. Sem imagens, aparece o nome no lugar. */
+const logoEmail = `<img src="https://milenapina.com.br/logo/pina-email.png" width="120" height="67" alt="Pina" style="display:block;border:0;margin:0 0 20px;width:120px;height:67px;font-size:28px;font-weight:bold;color:#f1e8dc">`
+
+/** Moldura de todos os e-mails da loja, com o logo e as cores da Pina. E-mail novo deve sempre passar por aqui. */
 export const layoutEmail = (titulo: string, corpo: string) => `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#2a1217;font-family:Arial,Helvetica,sans-serif;color:#f1e8dc">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:#2a1217"><tr><td align="center" style="padding:32px 16px">
 <table width="560" cellpadding="0" cellspacing="0" style="max-width:560px;background:#3a1a20;border-radius:10px"><tr><td style="padding:32px">
-<p style="margin:0 0 4px;font-size:28px;font-weight:bold;color:#ee8a74">Pina</p>
+${logoEmail}
 <h1 style="margin:0 0 20px;font-size:24px;color:#f1e8dc">${titulo}</h1>
 <div style="font-size:16px;line-height:1.6;color:#f1e8dc">${corpo}</div>
-<p style="margin:28px 0 0;font-size:13px;color:#cdbfae">Dúvidas? Responda este e-mail ou chame no WhatsApp (19) 97813-1829.<br>milenapina.com.br</p>
+<p style="margin:28px 0 0;font-size:13px;color:#cdbfae">Dúvidas? Responda este e-mail ou chame no WhatsApp (19) 97813-1829.<br><a href="https://milenapina.com.br" style="color:#cdbfae">milenapina.com.br</a></p>
 </td></tr></table></td></tr></table></body></html>`
 
 export const botao = (href: string, txt: string) =>

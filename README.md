@@ -51,3 +51,12 @@ A URL e a chave publishable já são o padrão em `src/lib/supabase.ts`; `VITE_P
 ## Proteção das artes
 
 O site só mostra cópias de 800px com marca d'água (o admin gera automaticamente ao enviar uma arte). Os originais ficam no bucket privado `artes-originais` e só saem por link assinado depois do pagamento aprovado.
+
+## Logo
+
+O nome da marca aparece sempre com o logo oficial, nunca escrito em letra comum.
+
+- No site: componente `src/components/Logo.tsx` (a cor acompanha o texto em volta).
+- Nos e-mails da loja: já vem em `layoutEmail` (`supabase/functions/_shared/util.ts`). E-mail novo deve usar essa função.
+- Nos e-mails de login: modelos em `docs/emails-login.md`, colados à mão no painel do Supabase.
+- Arquivos: `public/logo/` (`pina-claro.svg`, `pina-escuro.svg`, `pina-email.png`). Não renomear o `pina-email.png`: os e-mails já enviados apontam para ele.

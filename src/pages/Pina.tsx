@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Fragment, useState } from 'react'
 import Art from '../components/Art'
+import ArtesPassando from '../components/ArtesPassando'
 import Contato from '../components/Contato'
 import { useProducts, useSettings } from '../components/useProducts'
 import { brl, wa } from '../lib/format'
@@ -39,8 +40,6 @@ function Offer({ p }: { p: Product }) {
 export default function Pina() {
   const { list, erro } = useProducts()
   const settings = useSettings()
-  const [heroTela, setHeroTela] = useState(true)
-  const destaque = list?.[0]
 
   return (
     <>
@@ -54,20 +53,7 @@ export default function Pina() {
               <a className="btn ghost" href={wa(WA_PERSONALIZADA)} target="_blank" rel="noopener">Arte personalizada</a>
             </div>
           </div>
-          <figure>
-            <Art
-              src={heroTela ? destaque?.mockup_image_url || '/img/wm-tela-aquieta.jpg' : destaque?.art_image_url || '/img/wm-aquieta.jpg'}
-              alt={heroTela ? 'Tela 15x15 com a arte Aquieta meu coração' : 'Arte digital Aquieta meu coração'}
-              eager
-            />
-            <figcaption>
-              {destaque ? <Link to={`/arte/${destaque.slug}`}>{destaque.title}</Link> : <span>Aquieta meu coração</span>}
-              <span className="seg" role="group" aria-label="Ver a arte como">
-                <button type="button" className="chip" aria-pressed={heroTela} onClick={() => setHeroTela(true)}>Na tela 15x15</button>
-                <button type="button" className="chip" aria-pressed={!heroTela} onClick={() => setHeroTela(false)}>Arte digital</button>
-              </span>
-            </figcaption>
-          </figure>
+          <ArtesPassando list={list} />
         </div>
       </header>
 

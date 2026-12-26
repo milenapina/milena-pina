@@ -93,7 +93,8 @@ form { display: grid; gap: var(--space-md); }
 /* ---------- chrome ---------- */
 .topnav { position: sticky; top: 0; z-index: var(--z-sticky-nav); background: var(--color-paper); border-bottom: 1px solid var(--color-rule); }
 .topnav .wrap { display: flex; align-items: center; gap: var(--space-lg); min-height: 72px; }
-.topnav .logo { font-family: var(--font-display); font-size: var(--text-2xl); text-decoration: none; line-height: 1; padding-block: var(--space-xs); }
+.pina-logo { display: block; width: auto; height: 1em; aspect-ratio: 2349 / 1311; }
+.topnav .logo { flex: none; color: var(--color-ink); font-size: 44px; line-height: 1; padding-block: var(--space-xs); }
 .topnav .tabs { display: flex; gap: var(--space-2xs); }
 .topnav .tabs a, .navright a {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 var(--space-md); border-radius: var(--radius-pill);
@@ -108,14 +109,25 @@ form { display: grid; gap: var(--space-md); }
 @media (max-width: 40rem) {
   .topnav .wrap { gap: var(--space-xs); }
   .topnav .tabs a, .navright a { padding: 0 var(--space-xs); }
-  .topnav .logo { font-size: var(--text-xl); }
+  .topnav .logo { font-size: 32px; }
   .topnav .wrap { min-height: 64px; }
+  .topnav .wrap { flex-wrap: wrap; }
   .navright { gap: 0; }
+}
+/* celular estreito: com o logo no topo, os links apertam; se ainda não couber (ex.: Admin), descem para a segunda linha */
+@media (max-width: 26rem) {
+  .topnav .wrap { column-gap: var(--space-2xs); }
+  .topnav .logo { font-size: 30px; }
+  .topnav .tabs a, .navright a { padding-inline: var(--space-2xs); }
+  .topnav .tabs a.active { padding-inline: var(--space-xs); }
+  .navright a .so-largo { display: none; }
+  .navright a .conta { display: inline-block; }
+  .navright a .conta::first-letter { text-transform: uppercase; }
 }
 
 .foot { background: var(--color-paper-deep); padding-block: var(--space-3xl) var(--space-2xl); }
 .foot .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gap-columns); align-items: end; }
-.foot .mark { font-family: var(--font-display); font-size: var(--text-3xl); line-height: 1; margin-bottom: var(--space-md); }
+.foot .mark { color: var(--color-ink); font-size: 88px; line-height: 1; margin-bottom: var(--space-lg); }
 .foot p { color: var(--color-ink-2); max-width: 52ch; }
 .foot nav { display: flex; flex-wrap: wrap; gap: var(--space-lg); justify-content: flex-end; }
 .foot nav a { font-size: var(--text-sm); color: var(--color-ink-2); min-height: 44px; display: inline-flex; align-items: center; }
@@ -132,6 +144,7 @@ form { display: grid; gap: var(--space-md); }
   background: repeating-linear-gradient(-30deg, var(--color-scrim) 0 60px, var(--color-scrim-2) 60px 120px);
   color: var(--color-ink); font-family: var(--font-display); font-size: var(--text-display-s);
 }
+.guard .pina-logo { height: 2.5em; margin: 0 auto var(--space-md); }
 body.art-hidden main { filter: blur(24px); }
 @media print {
   body * { visibility: hidden !important; }
@@ -148,11 +161,19 @@ body.art-hidden main { filter: blur(24px); }
 .hero figure .art img { height: 100%; object-fit: cover; }
 .hero figcaption { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: center; width: min(100%, 68dvh); justify-content: space-between; font-size: var(--text-sm); color: var(--color-ink-2); }
 .hero figcaption a { color: var(--color-ink); }
+.passa { position: relative; width: min(100%, 68dvh); aspect-ratio: 1; border-radius: var(--radius-tile); overflow: hidden; }
+.faixa { display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.faixa::-webkit-scrollbar { display: none; }
+.faixa > a { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.hero .faixa .art { width: 100%; border-radius: 0; }
+.passa-controles { position: absolute; right: var(--space-sm); bottom: var(--space-sm); z-index: var(--z-raised); display: flex; padding: var(--space-2xs); border-radius: var(--radius-pill); background: var(--color-paper-deep); }
+.passa-controles .chip { display: grid; place-items: center; width: 44px; padding: 0; color: var(--color-ink); }
+.passa + figcaption > a { flex: 1 1 14rem; }
 .hero.portrait figure .art { aspect-ratio: 4 / 5; width: min(100%, 56dvh); border-radius: 50% 50% var(--radius-tile) var(--radius-tile) / 40% 40% var(--radius-tile) var(--radius-tile); }
 @media (max-width: 60rem) {
   .hero { min-height: 0; padding-block: var(--space-xl) var(--space-2xl); }
   .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
-  .hero figure .art, .hero figcaption { width: 100%; }
+  .hero figure .art, .hero figcaption, .passa { width: 100%; }
 }
 
 /* ---------- rail of artworks (Offer) ---------- */

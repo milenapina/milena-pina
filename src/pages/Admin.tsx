@@ -244,7 +244,7 @@ function Config() {
       {CFG.map((c) => (
         <label key={c.key}>{c.label}<input inputMode={c.reais ? 'decimal' : 'text'} value={v[c.key] || ''} onChange={(e) => setV({ ...v, [c.key]: e.target.value })} /></label>
       ))}
-      <label>Texto do prazo de produção e entrega<textarea rows={2} value={prazo} onChange={(e) => setPrazo(e.target.value)} /></label>
+      <label>Texto do prazo de produção (o de entrega vem da transportadora, pelo CEP)<textarea rows={2} value={prazo} onChange={(e) => setPrazo(e.target.value)} /></label>
       {msg && <p className="okmsg">{msg}</p>}
       <div><button className="btn" onClick={salvar}>Salvar</button></div>
     </div>

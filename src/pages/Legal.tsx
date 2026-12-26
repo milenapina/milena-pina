@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 
-const ATUALIZADO = '15 de dezembro de 2026'
+const ATUALIZADO = '25 de dezembro de 2026'
 
 export function Termos() {
   return (
@@ -13,7 +13,7 @@ export function Termos() {
       <h2>Artes digitais</h2>
       <p>A arte digital é entregue como arquivo em alta resolução, por e-mail e na página Minha conta, depois da aprovação do pagamento. A compra dá direito ao uso pessoal e não comercial do arquivo: imprimir para você, usar como papel de parede, presentear impresso. Não é permitido revender, redistribuir, publicar como se fosse sua, usar em produtos à venda ou em materiais comerciais sem autorização por escrito. Todos os direitos autorais continuam com Milena Pina.</p>
       <h2>Telas 15x15</h2>
-      <p>As telas são impressas em canvas de borda grossa, sem moldura, e despachadas por nós. O frete é pago pelo cliente e informado antes do pagamento. O prazo de produção é informado na página da arte e no carrinho; o prazo de entrega da transportadora começa a contar após o envio, que avisamos por e-mail com o código de rastreio.</p>
+      <p>As telas são impressas em canvas de borda grossa, sem moldura, e despachadas por nós. O frete é pago pelo cliente e informado antes do pagamento. O prazo de produção é informado na página da arte e no carrinho; o prazo de entrega é calculado pelo CEP na finalização da compra e começa a contar após o envio, que avisamos por e-mail com o código de rastreio.</p>
       <h2>Arrependimento e trocas</h2>
       <p>Para a tela física, você pode desistir da compra em até 7 dias após o recebimento, conforme o Código de Defesa do Consumidor (art. 49). Fale com a gente pelo WhatsApp ou e-mail. Telas com defeito ou danificadas no transporte são trocadas sem custo.</p>
       <p>Para a arte digital, como o arquivo é entregue e pode ser baixado imediatamente, se houver qualquer problema com o arquivo fale com a gente e resolvemos.</p>

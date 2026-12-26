@@ -5,7 +5,7 @@ import { useAuth } from '../lib/auth'
 import { brl, dataBR, STATUS_LABEL } from '../lib/format'
 import { cpfOculto } from '../lib/cpf'
 import { cart } from '../lib/cart'
-import { pagarPedido } from '../lib/pagar'
+import { usePagamento } from '../components/EsperaPagamento'
 import { nomeVariacao } from '../lib/variacoes'
 
 interface Perfil { nome: string; email: string; cpf: string | null; telefone: string | null; marketing_opt_in: boolean }
@@ -18,6 +18,7 @@ const ETAPAS_TELA = ['pago', 'em_producao', 'enviado', 'entregue']
 export default function MinhaConta() {
   const { session } = useAuth()
   const nav = useNavigate()
+  const pagamento = usePagamento()
   const [perfil, setPerfil] = useState<Perfil | null>(null)
   const [pedidos, setPedidos] = useState<Order[] | null>(null)
   const [msg, setMsg] = useState('')
@@ -48,11 +49,6 @@ export default function MinhaConta() {
     window.location.href = data.url
   }
 
-  async function pagar(o: Order) {
-    setErro('')
-    try { await pagarPedido(o.id) } catch { setErro('Não foi possível abrir o pagamento agora. Tente em instantes.') }
-  }
-
   async function comprarDeNovo(o: Order) {
     const ids = [...new Set((o.order_items || []).map((i) => i.product_id))]
     const { data } = await supabase.from('products').select('*, product_variants(*)').in('id', ids).eq('active', true)
@@ -72,6 +68,7 @@ export default function MinhaConta() {
 
   return (
     <div className="wrap pad app">
+      {pagamento.tela}
       <div className="row between">
         <h1>Minha conta</h1>
         <button className="btn ghost sm" onClick={sair}>Sair</button>
@@ -107,7 +104,7 @@ export default function MinhaConta() {
               <div className="row between">
                 <span>Total <b>{brl(o.total_cents)}</b>{o.shipping_cents > 0 && <span className="small"> (frete {brl(o.shipping_cents)})</span>}{o.discount_cents > 0 && <span className="small"> (cupom {o.coupon_code}: −{brl(o.discount_cents)})</span>}</span>
                 <span className="row">
-                  {o.status === 'aguardando_pagamento' && !cupomVencido(o) && <button className="btn sm" onClick={() => pagar(o)}>Pagar agora</button>}
+                  {o.status === 'aguardando_pagamento' && !cupomVencido(o) && <button className="btn sm" onClick={() => pagamento.abrir(o.id)}>Pagar agora</button>}
                   <button className="btn ghost sm" onClick={() => comprarDeNovo(o)}>Comprar novamente</button>
                 </span>
               </div>

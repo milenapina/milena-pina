@@ -1,6 +1,9 @@
-import { Route, Routes } from 'react-router-dom'
+import { useEffect, useRef } from 'react'
+import { Route, Routes, useNavigate } from 'react-router-dom'
 import Layout from './components/Layout'
 import RequireAuth from './components/RequireAuth'
+import { useAuth } from './lib/auth'
+import { erroDoLink, linkDeRecuperacao } from './lib/errosAuth'
 import Pina from './pages/Pina'
 import Milena from './pages/Milena'
 import Arte from './pages/Arte'
@@ -13,7 +16,23 @@ import Admin from './pages/Admin'
 import { Termos, Privacidade } from './pages/Legal'
 import NotFound from './pages/NotFound'
 
+/** Leva quem abriu um link do e-mail à tela certa, mesmo que o link caia em outra página do site. */
+function useLinkDoEmail() {
+  const { loading } = useAuth()
+  const nav = useNavigate()
+  const feito = useRef(false) // só na abertura da página, não a cada navegação
+  useEffect(() => {
+    if (loading || feito.current) return // enquanto carrega, o Supabase ainda está lendo o endereço
+    feito.current = true
+    const { pathname } = window.location
+    if (pathname === '/nova-senha' || pathname === '/entrar') return
+    if (linkDeRecuperacao) nav('/nova-senha', { replace: true })
+    else if (erroDoLink) nav(`/entrar?volta=${encodeURIComponent(pathname === '/' ? '/minha-conta' : pathname)}`, { replace: true })
+  }, [loading, nav])
+}
+
 export default function App() {
+  useLinkDoEmail()
   return (
     <Routes>
       <Route element={<Layout />}>

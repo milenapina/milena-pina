@@ -1,6 +1,15 @@
 // Admin marcou o pedido como enviado: avisa o cliente com o código de rastreio.
 import { admin, botao, cors, enviaEmail, esc, json, layoutEmail, SITE_URL, usuario } from '../_shared/util.ts'
 
+// Link conforme a transportadora do pedido (mesma regra de src/lib/rastreio.ts). Transportadora desconhecida: só o código.
+function blocoRastreio(servico: string | null, codigo: string) {
+  const s = servico || ''
+  const cod = `<p>Código de rastreio: <b>${esc(codigo)}</b></p>`
+  if (/correios/i.test(s)) return `${cod}<p>${botao(`https://rastreamento.correios.com.br/app/index.php?objeto=${encodeURIComponent(codigo)}`, 'Acompanhar entrega')}</p>`
+  if (/jadlog|latam|azul|buslog|j&t|loggi|total express|imile/i.test(s)) return `${cod}<p>Para acompanhar, cole o código na página de rastreio.</p><p>${botao('https://melhorrastreio.com.br/', 'Acompanhar entrega')}</p>`
+  return cod
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
   try {
@@ -18,9 +27,7 @@ Deno.serve(async (req) => {
     const { data: p } = await db.from('profiles').select('nome,email').eq('id', o.user_id).single()
     const telas = o.order_items.filter((i: { format: string }) => i.format === 'tela')
       .map((i: { quantity: number; title: string }) => `<li>${i.quantity}× ${esc(i.title)}</li>`).join('')
-    const rastreio = o.tracking_code
-      ? `<p>Código de rastreio: <b>${esc(o.tracking_code)}</b></p><p>${botao(`https://rastreamento.correios.com.br/app/index.php?objeto=${encodeURIComponent(o.tracking_code)}`, 'Acompanhar entrega')}</p>`
-      : ''
+    const rastreio = o.tracking_code ? blocoRastreio(o.shipping_service, o.tracking_code) : ''
     const corpo = `<p>Olá, ${esc((p?.nome || '').split(' ')[0] || 'tudo bem')}! Sua arte do pedido <b>#${o.numero}</b> foi despachada e já está a caminho.</p>
 <ul>${telas}</ul>${rastreio}<p>${botao(`${SITE_URL()}/minha-conta`, 'Ver meus pedidos')}</p>`
     const ok = p?.email ? await enviaEmail(p.email, `Sua arte foi enviada · pedido #${o.numero}`, layoutEmail('Sua arte está a caminho', corpo)) : false

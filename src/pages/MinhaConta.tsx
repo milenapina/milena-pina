@@ -6,11 +6,18 @@ import { brl, dataBR, STATUS_LABEL } from '../lib/format'
 import { cpfOculto } from '../lib/cpf'
 import { cart } from '../lib/cart'
 import { pagarPedido } from '../lib/pagar'
+import { linkRastreio } from '../lib/rastreio'
 
 interface Perfil { nome: string; email: string; cpf: string | null; telefone: string | null; marketing_opt_in: boolean }
 
 const PAGO = ['pago', 'em_producao', 'enviado', 'entregue']
 const ETAPAS_TELA = ['pago', 'em_producao', 'enviado', 'entregue']
+
+function LinkRastreio({ o }: { o: Order }) {
+  const r = linkRastreio(o.shipping_service, o.tracking_code || '')
+  if (!r) return null
+  return <> · <a href={r.url} target="_blank" rel="noopener">{r.colarCodigo ? 'acompanhar entrega (cole o código na página)' : 'acompanhar nos Correios'}</a></>
+}
 
 export default function MinhaConta() {
   const { session } = useAuth()
@@ -99,7 +106,7 @@ export default function MinhaConta() {
                   ))}
                 </ol>
               )}
-              {o.tracking_code && <p className="small">Rastreio: <b>{o.tracking_code}</b> · <a href={`https://rastreamento.correios.com.br/app/index.php?objeto=${encodeURIComponent(o.tracking_code)}`} target="_blank" rel="noopener">acompanhar nos Correios</a></p>}
+              {o.tracking_code && <p className="small">Rastreio: <b>{o.tracking_code}</b><LinkRastreio o={o} /></p>}
               <div className="row between">
                 <span>Total <b>{brl(o.total_cents)}</b>{o.shipping_cents > 0 && <span className="small"> (frete {brl(o.shipping_cents)})</span>}</span>
                 <span className="row">

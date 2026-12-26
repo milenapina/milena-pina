@@ -51,6 +51,7 @@ export interface Order {
   ship_bairro: string | null
   ship_cidade: string | null
   ship_uf: string | null
+  shipping_service: string | null
   tracking_code: string | null
   created_at: string
   order_items?: OrderItem[]

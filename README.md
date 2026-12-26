@@ -40,6 +40,13 @@ A URL e a chave publishable já são o padrão em `src/lib/supabase.ts`; `VITE_P
 4. Auth → URL Configuration: Site URL `https://milenapina.com.br` e redirects `https://milenapina.com.br/**`.
 5. Tornar admin: `insert into public.user_roles (user_id, role) select id, 'admin' from auth.users where email = '<email>';`
 
+## Variações e cupons
+
+- Cada arte (`products`) tem variações em `product_variants` (nome, física ou digital, preço, ativa, peso e medidas) e uma principal. No enum, `tela` quer dizer física. O admin salva por `salvar_produto`. As colunas `products.price_*_cents` ficam sincronizadas por gatilho só por compatibilidade.
+- Variação digital pode ter arquivo próprio (`variant_files`); sem ele, o cliente recebe o original da arte (`product_files`).
+- Cupons em `coupons` e `coupon_products`, salvos por `salvar_cupom`. O checkout mostra a prévia com `conferir_cupom`, mas quem calcula é `create_order`.
+- Regras: percentual ou valor fixo por pedido, validade e limite de uso opcionais, um cupom por pedido, sem desconto no frete, artes nunca por menos de R$ 1,00. Pedido não pago segura o uso por 3 dias (`public.usos` e `CUPOM_DIAS` em `mp-checkout`).
+
 ## Proteção das artes
 
 O site só mostra cópias de 800px com marca d'água (o admin gera automaticamente ao enviar uma arte). Os originais ficam no bucket privado `artes-originais` e só saem por link assinado depois do pagamento aprovado.

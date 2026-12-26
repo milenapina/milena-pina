@@ -13,6 +13,23 @@ export const supabase = createClient(SUPABASE_URL, key, {
 export type Format = 'digital' | 'tela'
 export type OrderStatus = 'aguardando_pagamento' | 'pago' | 'em_producao' | 'enviado' | 'entregue' | 'cancelado'
 
+/** Variação de uma arte. format 'tela' = produto físico (com frete); 'digital' = arquivo. */
+export interface Variant {
+  id: string
+  product_id: string
+  name: string
+  format: Format
+  description: string
+  price_cents: number
+  active: boolean
+  is_primary: boolean
+  sort_order: number
+  weight_kg: number | null
+  width_cm: number | null
+  height_cm: number | null
+  length_cm: number | null
+}
+
 export interface Product {
   id: string
   title: string
@@ -20,10 +37,9 @@ export interface Product {
   description: string
   art_image_url: string | null
   mockup_image_url: string | null
-  price_digital_cents: number | null
-  price_tela_cents: number | null
   active: boolean
   sort_order: number
+  product_variants: Variant[]
 }
 
 export interface OrderItem {
@@ -31,6 +47,8 @@ export interface OrderItem {
   product_id: string
   title: string
   format: Format
+  variant_id: string | null
+  variant_name: string | null
   unit_price_cents: number
   quantity: number
 }
@@ -42,6 +60,8 @@ export interface Order {
   status: OrderStatus
   subtotal_cents: number
   shipping_cents: number
+  discount_cents: number
+  coupon_code: string | null
   total_cents: number
   needs_shipping: boolean
   ship_cep: string | null

@@ -1,6 +1,8 @@
 // Cota o frete das telas pelo CEP (Melhor Envio), aplica o mínimo e grava a cotação para o pedido.
 import { admin, cors, json, usuario } from '../_shared/util.ts'
 
+interface Variacao { id: string; product_id: string; price_cents: number; weight_kg: number | null; width_cm: number | null; height_cm: number | null; length_cm: number | null }
+
 const ME_URL = (Deno.env.get('MELHOR_ENVIO_SANDBOX') === 'true' ? 'https://sandbox.melhorenvio.com.br' : 'https://melhorenvio.com.br') + '/api/v2/me/shipment/calculate'
 
 Deno.serve(async (req) => {
@@ -13,14 +15,30 @@ Deno.serve(async (req) => {
     if (!/^\d{8}$/.test(cep)) return json({ error: 'CEP inválido.' }, 400)
 
     const db = admin()
-    const ids = [...new Set((itens || []).map((i: { product_id: string }) => i.product_id))]
-    const { data: prods } = await db.from('products').select('id,price_tela_cents').in('id', ids).eq('active', true)
-    const preco = new Map((prods || []).map((p: { id: string; price_tela_cents: number }) => [p.id, p.price_tela_cents]))
-    const linhas = (itens || [])
-      .map((i: { product_id: string; quantity: number }) => ({ id: i.product_id, q: Math.max(1, Math.min(20, Number(i.quantity) || 1)) }))
-      .filter((i: { id: string }) => preco.get(i.id))
-    const telas = linhas.reduce((s: number, i: { q: number }) => s + i.q, 0)
+    const pedidos = (Array.isArray(itens) ? itens : []).slice(0, 50) as { variant_id?: string; product_id?: string; quantity: number }[]
+    const vids = pedidos.map((i) => i.variant_id).filter(Boolean) as string[]
+    // sem variant_id (versão anterior do site): a variação física padrão da arte
+    const pids = pedidos.filter((i) => !i.variant_id).map((i) => i.product_id).filter(Boolean) as string[]
+    const sel = () => db.from('product_variants').select('id,product_id,price_cents,weight_kg,width_cm,height_cm,length_cm,products!inner(active)')
+      .eq('format', 'tela').eq('active', true).eq('products.active', true)
+      .order('is_primary', { ascending: false }).order('sort_order').order('created_at').order('id')
+    const [porId, porArte] = await Promise.all([
+      vids.length ? sel().in('id', vids) : { data: [], error: null },
+      pids.length ? sel().in('product_id', pids) : { data: [], error: null },
+    ])
+    if (porId.error || porArte.error) throw porId.error || porArte.error
+    const qtd = new Map<string, { v: Variacao; q: number }>()
+    for (const i of pedidos) {
+      const v = (i.variant_id ? porId.data?.find((x) => x.id === i.variant_id) : porArte.data?.find((x) => x.product_id === i.product_id)) as Variacao | undefined
+      if (!v) continue
+      const q = Math.max(1, Math.min(20, Math.trunc(Number(i.quantity)) || 1))
+      qtd.set(v.id, { v, q: (qtd.get(v.id)?.q || 0) + q })
+    }
+    const linhas = [...qtd.values()]
+    const telas = linhas.reduce((s, i) => s + i.q, 0)
     if (!telas) return json({ error: 'Nenhuma tela no carrinho.' }, 400)
+    // mesma chave que create_order monta: a cotação só vale para estes itens
+    const itens_key = linhas.map((i) => `${i.v.id}:${i.q}`).sort().join(',')
 
     const { data: cfgRows } = await db.from('settings').select('key,value')
     const cfg = Object.fromEntries((cfgRows || []).map((r: { key: string; value: string }) => [r.key, r.value]))
@@ -43,8 +61,9 @@ Deno.serve(async (req) => {
           body: JSON.stringify({
             from: { postal_code: origem },
             to: { postal_code: cep },
-            products: linhas.map((i: { id: string; q: number }) => ({
-              id: i.id, width: w || 15, height: h || 15, length: l || 4, weight: peso, insurance_value: (preco.get(i.id) as number) / 100, quantity: i.q,
+            products: linhas.map(({ v, q }) => ({
+              id: v.id, width: Number(v.width_cm) || w || 15, height: Number(v.height_cm) || h || 15, length: Number(v.length_cm) || l || 4,
+              weight: Number(v.weight_kg) || peso, insurance_value: v.price_cents / 100, quantity: q,
             })),
             options: { receipt: false, own_hand: false },
           }),
@@ -64,7 +83,7 @@ Deno.serve(async (req) => {
     cents = Math.max(minimo, cents)
 
     const { data: q, error } = await db.from('shipping_quotes')
-      .insert({ user_id: user.id, cep, telas, cents, servico, prazo_dias: prazo }).select('id').single()
+      .insert({ user_id: user.id, cep, telas, itens_key, cents, servico, prazo_dias: prazo }).select('id').single()
     if (error) throw error
     return json({ quote_id: q.id, cents, servico, prazo_dias: prazo, origem: origemCalculo })
   } catch (e) {

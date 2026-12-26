@@ -7,9 +7,13 @@ export interface CartItem {
   title: string
   image: string | null
   format: Format
+  variant_id?: string // carrinhos salvos pela versão anterior não têm
+  variant_name?: string
   unit_price_cents: number
   quantity: number
 }
+
+export const itemKey = (i: CartItem) => i.variant_id || `${i.product_id}-${i.format}`
 
 const KEY = 'pina-carrinho'
 const listeners = new Set<() => void>()
@@ -31,17 +35,17 @@ export const cart = {
   get: read,
   add(item: CartItem) {
     const items = read()
-    const i = items.findIndex((x) => x.product_id === item.product_id && x.format === item.format)
+    const i = items.findIndex((x) => itemKey(x) === itemKey(item))
     if (i >= 0) {
       if (item.format === 'tela') items[i].quantity = Math.min(20, items[i].quantity + item.quantity)
     } else items.push(item)
     write(items)
   },
-  setQty(product_id: string, format: Format, q: number) {
-    write(read().map((x) => (x.product_id === product_id && x.format === format ? { ...x, quantity: Math.max(1, Math.min(20, q)) } : x)))
+  setQty(key: string, q: number) {
+    write(read().map((x) => (itemKey(x) === key ? { ...x, quantity: Math.max(1, Math.min(20, q)) } : x)))
   },
-  remove(product_id: string, format: Format) {
-    write(read().filter((x) => !(x.product_id === product_id && x.format === format)))
+  remove(key: string) {
+    write(read().filter((x) => itemKey(x) !== key))
   },
   clear() { write([]) },
 }

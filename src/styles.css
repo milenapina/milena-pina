@@ -312,3 +312,11 @@ address { font-style: normal; }
 .oauth { display: grid; gap: var(--space-sm); margin-block: var(--space-md); }
 .oauth .btn { width: 100%; }
 .oauth .sep { text-align: center; margin: 0; }
+
+/* Cupom no checkout e variações no admin */
+.cupom { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-xs); }
+.variacao { display: grid; gap: var(--space-md); padding: var(--space-md); border: 1px solid var(--color-rule); border-radius: var(--radius-card); }
+.variacao.principal { border-color: var(--color-accent); }
+.variacao .check { align-items: center; }
+.quatro { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 120px), 1fr)); gap: var(--space-md); align-items: start; }
+.lista-artes { display: grid; gap: var(--space-xs); }

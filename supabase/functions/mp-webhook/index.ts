@@ -1,5 +1,5 @@
 // Recebe avisos do Mercado Pago. Nunca confia no corpo do aviso: consulta o pagamento na API do MP.
-import { admin, botao, brl, enviaEmail, env, esc, layoutEmail, SITE_URL } from '../_shared/util.ts'
+import { admin, arquivoDigital, botao, brl, enviaEmail, env, esc, layoutEmail, nomeVariacao, SITE_URL } from '../_shared/util.ts'
 
 async function assinaturaValida(req: Request, dataId: string) {
   const secret = Deno.env.get('MP_WEBHOOK_SECRET')
@@ -76,17 +76,18 @@ async function emailCompraAprovada(db: any, o: any) {
   for (const it of o.order_items) {
     let extra = ''
     if (it.format === 'digital') {
-      const { data: f } = await db.from('product_files').select('file_path,file_name').eq('product_id', it.product_id).maybeSingle()
+      const f = await arquivoDigital(db, it)
       if (f) {
         const { data: s } = await db.storage.from('artes-originais').createSignedUrl(f.file_path, 60 * 60 * 24 * 7, { download: f.file_name })
         if (s?.signedUrl) extra = `<br>${botao(s.signedUrl, 'Baixar arquivo')} <span style="font-size:13px;color:#cdbfae">(link válido por 7 dias; depois baixe em Minha conta)</span>`
       } else extra = '<br><span style="font-size:13px;color:#cdbfae">O arquivo será enviado em breve.</span>'
     }
-    linhas.push(`<p style="margin:0 0 14px">${it.quantity}× <b>${esc(it.title)}</b> · ${it.format === 'digital' ? 'arte digital' : 'tela 15x15'}${extra}</p>`)
+    linhas.push(`<p style="margin:0 0 14px">${it.quantity}× <b>${esc(it.title)}</b> · ${esc(nomeVariacao(it))}${extra}</p>`)
   }
   const tela = o.order_items.some((i: { format: string }) => i.format === 'tela')
   const corpo = `<p>Olá, ${esc((p.nome || '').split(' ')[0] || 'tudo bem')}! Seu pagamento do pedido <b>#${o.numero}</b> foi aprovado. Obrigada por levar uma arte da Pina.</p>
 ${linhas.join('')}
+${o.discount_cents > 0 ? `<p>Desconto${o.coupon_code ? ` (cupom ${esc(o.coupon_code)})` : ''}: <b>-${brl(o.discount_cents)}</b></p>` : ''}
 <p>Total: <b>${brl(o.total_cents)}</b></p>
 ${tela ? '<p>Sua tela entra em produção agora. Quando ela for despachada, você recebe outro e-mail com o código de rastreio.</p>' : ''}
 <p>${botao(`${site}/minha-conta`, 'Ver meus pedidos')}</p>`

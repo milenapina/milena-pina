@@ -7,7 +7,6 @@ import { cpfOculto } from '../lib/cpf'
 import { cart } from '../lib/cart'
 import { pagarPedido } from '../lib/pagar'
 import { nomeVariacao } from '../lib/variacoes'
-import { linkRastreio } from '../lib/rastreio'
 
 interface Perfil { nome: string; email: string; cpf: string | null; telefone: string | null; marketing_opt_in: boolean }
 
@@ -15,12 +14,6 @@ const PAGO = ['pago', 'em_producao', 'enviado', 'entregue']
 // Pedido com cupom pode ser pago por 3 dias (mesma regra de functions/mp-checkout).
 const cupomVencido = (o: Order) => !!o.coupon_code && Date.now() - new Date(o.created_at).getTime() >= 3 * 86400000
 const ETAPAS_TELA = ['pago', 'em_producao', 'enviado', 'entregue']
-
-function LinkRastreio({ o }: { o: Order }) {
-  const r = linkRastreio(o.shipping_service, o.tracking_code || '')
-  if (!r) return null
-  return <> · <a href={r.url} target="_blank" rel="noopener">{r.colarCodigo ? 'acompanhar entrega (cole o código na página)' : 'acompanhar nos Correios'}</a></>
-}
 
 export default function MinhaConta() {
   const { session } = useAuth()
@@ -109,8 +102,8 @@ export default function MinhaConta() {
                   ))}
                 </ol>
               )}
-              {o.tracking_code && <p className="small">Rastreio: <b>{o.tracking_code}</b><LinkRastreio o={o} /></p>}
               {o.status === 'aguardando_pagamento' && cupomVencido(o) && <p className="small">O cupom deste pedido venceu. Use “Comprar novamente” para refazer a compra.</p>}
+              {o.tracking_code && <p className="small">Rastreio: <b>{o.tracking_code}</b> · <a href="https://melhorrastreio.com.br/" target="_blank" rel="noopener">acompanhar entrega (cole o código na página)</a></p>}
               <div className="row between">
                 <span>Total <b>{brl(o.total_cents)}</b>{o.shipping_cents > 0 && <span className="small"> (frete {brl(o.shipping_cents)})</span>}{o.discount_cents > 0 && <span className="small"> (cupom {o.coupon_code}: −{brl(o.discount_cents)})</span>}</span>
                 <span className="row">

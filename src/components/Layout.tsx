@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import { useCart } from '../lib/cart'
 import { useAuth } from '../lib/auth'
 import ArtGuard from './ArtGuard'
+import Logo from './Logo'
 
 export default function Layout() {
   const items = useCart()
@@ -19,7 +20,7 @@ export default function Layout() {
     <>
       <nav className="topnav">
         <div className="wrap">
-          <Link className="logo" to="/">Pina</Link>
+          <Link className="logo" to="/"><Logo /></Link>
           <div className="tabs">
             <NavLink to="/" end>Artes</NavLink>
             <NavLink to="/milena">Milena Pina</NavLink>
@@ -29,7 +30,7 @@ export default function Layout() {
             <NavLink to="/carrinho" aria-label={`Carrinho, ${n} itens`}>
               Carrinho{n > 0 && <span className="badge">{n}</span>}
             </NavLink>
-            <NavLink to={session ? '/minha-conta' : '/entrar'}>{session ? 'Minha conta' : 'Entrar'}</NavLink>
+            <NavLink to={session ? '/minha-conta' : '/entrar'}>{session ? <span><span className="so-largo">Minha </span><span className="conta">conta</span></span> : 'Entrar'}</NavLink>
           </div>
         </div>
       </nav>
@@ -39,7 +40,7 @@ export default function Layout() {
       <footer className="foot">
         <div className="wrap">
           <div>
-            <p className="mark">Pina</p>
+            <p className="mark"><Logo /></p>
             <p>Pina é a marca de artes de Milena Pina, cantora, compositora e artista. Pagamentos pelo Mercado Pago; artes digitais entregues por e-mail e telas despachadas por nós.</p>
           </div>
           <nav aria-label="Rodapé">

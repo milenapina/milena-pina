@@ -51,7 +51,7 @@ Deno.serve(async (req) => {
       const { data: reservado } = await db.from('orders').update({ email_pago_em: new Date().toISOString() })
         .eq('id', orderId).is('email_pago_em', null).select('id')
       if (reservado?.length) {
-        const ok = await emailCompraAprovada(db, o)
+        const ok = await emailCompraAprovada(db, o).catch((e) => { console.error('e-mail de compra', e); return false })
         if (!ok) await db.from('orders').update({ email_pago_em: null }).eq('id', orderId)
       }
     } else if (pay.status === 'cancelled' && o.status === 'aguardando_pagamento') {

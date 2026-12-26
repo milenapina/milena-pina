@@ -90,7 +90,7 @@ export default function Pina() {
               <li><b>Acabamento</b><span>Sem moldura: a própria espessura da tela dá o acabamento</span></li>
               <li><b>Onde fica</b><span>Na parede, na estante ou apoiada na mesa</span></li>
             </ul>
-            <p className="small">{settings.prazo_producao || 'Prazo de produção informado no checkout.'} Frete calculado pelo CEP na finalização da compra, a partir de R$ 20,00.</p>
+            <p className="small">{settings.prazo_producao || 'Prazo de produção informado no checkout.'} Frete (a partir de R$ 20,00) e prazo de entrega calculados pelo CEP na finalização da compra.</p>
           </div>
           <Art src="/img/wm-tela-olhos.jpg" alt="Tela Tirando os meus olhos de ti, mostrando a borda grossa" />
         </div>

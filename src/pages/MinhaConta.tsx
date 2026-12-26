@@ -99,7 +99,7 @@ export default function MinhaConta() {
                   ))}
                 </ol>
               )}
-              {o.tracking_code && <p className="small">Rastreio: <b>{o.tracking_code}</b> · <a href={`https://rastreamento.correios.com.br/app/index.php?objeto=${encodeURIComponent(o.tracking_code)}`} target="_blank" rel="noopener">acompanhar nos Correios</a></p>}
+              {o.tracking_code && <p className="small">Rastreio: <b>{o.tracking_code}</b> · <a href="https://melhorrastreio.com.br/" target="_blank" rel="noopener">acompanhar entrega (cole o código na página)</a></p>}
               <div className="row between">
                 <span>Total <b>{brl(o.total_cents)}</b>{o.shipping_cents > 0 && <span className="small"> (frete {brl(o.shipping_cents)})</span>}</span>
                 <span className="row">

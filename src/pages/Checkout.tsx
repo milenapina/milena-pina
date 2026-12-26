@@ -19,6 +19,9 @@ const ERROS: Record<string, string> = {
 
 interface Cotacao { quote_id: string; cents: number; servico: string | null; prazo_dias: number | null; cep: string; telas: number }
 
+// Sem prazo da transportadora (frete reserva), vale o prazo padrão de 15 dias.
+const prazoEntrega = (dias: number | null) => (dias ? `${dias} ${dias === 1 ? 'dia útil' : 'dias úteis'}` : '15 dias')
+
 export default function Checkout() {
   const items = useCart()
   const settings = useSettings()
@@ -109,8 +112,8 @@ export default function Checkout() {
               </div>
               {cotando && <p className="small">Calculando o frete…</p>}
               {erroFrete && <p className="err">{erroFrete}</p>}
-              {cotValida && <p className="okmsg">Frete {brl(cot!.cents)}{cot!.servico ? `, ${cot!.servico}` : ''}{cot!.prazo_dias ? `, entrega em até ${cot!.prazo_dias} dias úteis após o envio` : ''}.</p>}
-              <p className="small">{settings.prazo_producao} O código de rastreio chega por e-mail.</p>
+              {cotValida && <p className="okmsg">Frete {brl(cot!.cents)}{cot!.servico ? `, ${cot!.servico}` : ''}{`, entrega em até ${prazoEntrega(cot!.prazo_dias)} após o envio`}.</p>}
+              <p className="small">{settings.prazo_producao} {!cotValida && 'O prazo de entrega é calculado pelo CEP. '}O código de rastreio chega por e-mail.</p>
             </div>
           ) : (
             <div className="panel">

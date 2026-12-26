@@ -49,7 +49,7 @@ export default function Carrinho() {
             {temTela && <div><span>Frete</span><span>calculado pelo CEP</span></div>}
             <div className="t"><span>Total</span><span>{brl(subtotal)}{temTela ? ' + frete' : ''}</span></div>
           </div>
-          {temTela && <p className="small">{settings.prazo_producao}</p>}
+          {temTela && <p className="small">{settings.prazo_producao} O prazo de entrega é calculado pelo CEP na próxima etapa.</p>}
           <button className="btn full" onClick={() => nav('/checkout')}>Finalizar compra</button>
           <p className="small">Pagamento por Pix, cartão ou boleto pelo Mercado Pago.</p>
         </div>

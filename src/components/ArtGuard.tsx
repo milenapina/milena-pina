@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Logo from './Logo'
 
 // Proteção "melhor esforço": a proteção real é a marca d'água gravada nas imagens
 // e o arquivo original só ser liberado após a compra.
@@ -38,5 +39,5 @@ export default function ArtGuard() {
     }
   }, [])
 
-  return hidden ? <div className="guard" aria-hidden="true"><span>PINA · milenapina.com.br</span></div> : null
+  return hidden ? <div className="guard" aria-hidden="true"><span><Logo />milenapina.com.br</span></div> : null
 }

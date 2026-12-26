@@ -31,7 +31,7 @@ Para os e-mails da loja (compra aprovada, arte enviada, lançamentos) usarem o m
 ```html
 <div style="margin:0;padding:32px 16px;background:#2a1217;font-family:Arial,Helvetica,sans-serif;color:#f1e8dc">
   <div style="max-width:520px;margin:0 auto;background:#3a1a20;border-radius:10px;padding:32px">
-    <p style="margin:0 0 4px;font-size:26px;font-weight:bold;color:#ee8a74">Milena Pina</p>
+    <img src="https://milenapina.com.br/logo/pina-email.png" width="120" height="67" alt="Pina" style="display:block;border:0;margin:0 0 20px;width:120px;height:67px;font-size:28px;font-weight:bold;color:#f1e8dc">
     <h1 style="margin:0 0 18px;font-size:22px;color:#f1e8dc">Confirme seu cadastro</h1>
     <p style="font-size:16px;line-height:1.6;margin:0 0 22px">Falta só um passo para ativar sua conta no site da Milena Pina. Clique no botão abaixo para confirmar seu e-mail.</p>
     <p style="margin:0 0 22px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#ee8a74;color:#2a1217;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Confirmar e-mail</a></p>
@@ -49,7 +49,7 @@ Para os e-mails da loja (compra aprovada, arte enviada, lançamentos) usarem o m
 ```html
 <div style="margin:0;padding:32px 16px;background:#2a1217;font-family:Arial,Helvetica,sans-serif;color:#f1e8dc">
   <div style="max-width:520px;margin:0 auto;background:#3a1a20;border-radius:10px;padding:32px">
-    <p style="margin:0 0 4px;font-size:26px;font-weight:bold;color:#ee8a74">Milena Pina</p>
+    <img src="https://milenapina.com.br/logo/pina-email.png" width="120" height="67" alt="Pina" style="display:block;border:0;margin:0 0 20px;width:120px;height:67px;font-size:28px;font-weight:bold;color:#f1e8dc">
     <h1 style="margin:0 0 18px;font-size:22px;color:#f1e8dc">Redefinir senha</h1>
     <p style="font-size:16px;line-height:1.6;margin:0 0 22px">Recebemos um pedido para criar uma nova senha para sua conta. Clique no botão abaixo para escolher a nova senha.</p>
     <p style="margin:0 0 22px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#ee8a74;color:#2a1217;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Criar nova senha</a></p>
@@ -67,7 +67,7 @@ Para os e-mails da loja (compra aprovada, arte enviada, lançamentos) usarem o m
 ```html
 <div style="margin:0;padding:32px 16px;background:#2a1217;font-family:Arial,Helvetica,sans-serif;color:#f1e8dc">
   <div style="max-width:520px;margin:0 auto;background:#3a1a20;border-radius:10px;padding:32px">
-    <p style="margin:0 0 4px;font-size:26px;font-weight:bold;color:#ee8a74">Milena Pina</p>
+    <img src="https://milenapina.com.br/logo/pina-email.png" width="120" height="67" alt="Pina" style="display:block;border:0;margin:0 0 20px;width:120px;height:67px;font-size:28px;font-weight:bold;color:#f1e8dc">
     <h1 style="margin:0 0 18px;font-size:22px;color:#f1e8dc">Entrar na sua conta</h1>
     <p style="font-size:16px;line-height:1.6;margin:0 0 22px">Use o botão abaixo para entrar na sua conta. O link vale por pouco tempo e só pode ser usado uma vez.</p>
     <p style="margin:0 0 22px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#ee8a74;color:#2a1217;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Entrar</a></p>
@@ -85,7 +85,7 @@ Para os e-mails da loja (compra aprovada, arte enviada, lançamentos) usarem o m
 ```html
 <div style="margin:0;padding:32px 16px;background:#2a1217;font-family:Arial,Helvetica,sans-serif;color:#f1e8dc">
   <div style="max-width:520px;margin:0 auto;background:#3a1a20;border-radius:10px;padding:32px">
-    <p style="margin:0 0 4px;font-size:26px;font-weight:bold;color:#ee8a74">Milena Pina</p>
+    <img src="https://milenapina.com.br/logo/pina-email.png" width="120" height="67" alt="Pina" style="display:block;border:0;margin:0 0 20px;width:120px;height:67px;font-size:28px;font-weight:bold;color:#f1e8dc">
     <h1 style="margin:0 0 18px;font-size:22px;color:#f1e8dc">Confirme seu novo e-mail</h1>
     <p style="font-size:16px;line-height:1.6;margin:0 0 22px">Recebemos um pedido para trocar o e-mail da sua conta. Clique no botão abaixo para confirmar o novo endereço.</p>
     <p style="margin:0 0 22px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#ee8a74;color:#2a1217;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Confirmar novo e-mail</a></p>
@@ -103,7 +103,7 @@ Para os e-mails da loja (compra aprovada, arte enviada, lançamentos) usarem o m
 ```html
 <div style="margin:0;padding:32px 16px;background:#2a1217;font-family:Arial,Helvetica,sans-serif;color:#f1e8dc">
   <div style="max-width:520px;margin:0 auto;background:#3a1a20;border-radius:10px;padding:32px">
-    <p style="margin:0 0 4px;font-size:26px;font-weight:bold;color:#ee8a74">Milena Pina</p>
+    <img src="https://milenapina.com.br/logo/pina-email.png" width="120" height="67" alt="Pina" style="display:block;border:0;margin:0 0 20px;width:120px;height:67px;font-size:28px;font-weight:bold;color:#f1e8dc">
     <h1 style="margin:0 0 18px;font-size:22px;color:#f1e8dc">Convite para o site da Milena Pina</h1>
     <p style="font-size:16px;line-height:1.6;margin:0 0 22px">Você recebeu um convite para criar sua conta no site da Milena Pina. Clique no botão abaixo para aceitar.</p>
     <p style="margin:0 0 22px"><a href="{{ .ConfirmationURL }}" style="display:inline-block;background:#ee8a74;color:#2a1217;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px">Aceitar convite</a></p>

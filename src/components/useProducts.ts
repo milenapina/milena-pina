@@ -1,11 +1,19 @@
 import { useEffect, useState } from 'react'
-import { supabase, type Product } from '../lib/supabase'
+import { supabase, type Format, type Product, type Variant } from '../lib/supabase'
 
 // Prévia local sem Supabase configurado (só em `npm run dev`): mostra as 4 artes iniciais.
 const SEM_BANCO = import.meta.env.VITE_PREVIA === 'true'
+const previaVar = (n: number, name: string, format: Format, price_cents: number, description: string): Variant => ({
+  id: `dev-${n}-${format}`, product_id: `dev-${n}`, name, format, price_cents, description, active: true,
+  is_primary: format === 'tela', sort_order: format === 'tela' ? 0 : 1, weight_kg: null, width_cm: null, height_cm: null, length_cm: null,
+})
 const art = (n: number, title: string, slug: string, k: string, description: string): Product => ({
   id: `dev-${n}`, title, slug, description, art_image_url: `/img/wm-${k}.jpg`, mockup_image_url: `/img/wm-tela-${k}.jpg`,
-  price_digital_cents: 1990, price_tela_cents: 18990, active: true, sort_order: n,
+  active: true, sort_order: n,
+  product_variants: [
+    previaVar(n, 'Tela 15x15', 'tela', 18990, 'Canvas de borda grossa, sem moldura.'),
+    previaVar(n, 'Digital', 'digital', 1990, ''),
+  ],
 })
 export const PREVIA: Product[] = [
   art(1, 'Aquieta meu coração', 'aquieta-meu-coracao', 'aquieta', 'Coração anatômico em tons de vinho.'),
@@ -19,7 +27,7 @@ export function useProducts() {
   const [erro, setErro] = useState(false)
   useEffect(() => {
     if (SEM_BANCO) { setList(PREVIA); return }
-    supabase.from('products').select('*').eq('active', true).order('sort_order')
+    supabase.from('products').select('*, product_variants(*)').eq('active', true).order('sort_order')
       .then(({ data, error }) => { if (error) setErro(true); setList((data as Product[]) || []) })
   }, [])
   return { list, erro }

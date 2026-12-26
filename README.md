@@ -5,7 +5,8 @@ Site da Pina (artes da Milena Pina) com loja, portal do cliente e painel admin.
 - **Front:** Vite + React + TypeScript (`src/`), hospedado no Lovable (publicação do projeto sincronizado com o GitHub). Também roda em qualquer Apache (`public/.htaccess`).
 - **Banco, login e arquivos:** Supabase (`supabase/migrations/`).
 - **Pagamento:** Mercado Pago Checkout Pro (`supabase/functions/mp-checkout`, `mp-webhook`).
-- **E-mails:** Resend (compra aprovada, arte enviada, lançamentos).
+- **Compra sem conta:** no checkout, quem não entrou informa nome, CPF, e-mail e entrega; `comprar-sem-conta` cria a conta e o pedido juntos e envia o link para criar a senha. E-mail ou CPF já cadastrado precisa entrar. Cupom só para quem entrou na conta.
+- **E-mails:** Resend (compra aprovada, conta criada na compra, arte enviada, lançamentos).
 
 ## Rodar local
 
@@ -39,6 +40,13 @@ A URL e a chave publishable já são o padrão em `src/lib/supabase.ts`; `VITE_P
    - `EMAIL_FROM` (opcional): remetente, padrão `Milena Pina <contato@milenapina.com.br>`.
 4. Auth → URL Configuration: Site URL `https://milenapina.com.br` e redirects `https://milenapina.com.br/**`.
 5. Tornar admin: `insert into public.user_roles (user_id, role) select id, 'admin' from auth.users where email = '<email>';`
+
+## Variações e cupons
+
+- Cada arte (`products`) tem variações em `product_variants` (nome, física ou digital, preço, ativa, peso e medidas) e uma principal. No enum, `tela` quer dizer física. O admin salva por `salvar_produto`. As colunas `products.price_*_cents` ficam sincronizadas por gatilho só por compatibilidade.
+- Variação digital pode ter arquivo próprio (`variant_files`); sem ele, o cliente recebe o original da arte (`product_files`).
+- Cupons em `coupons` e `coupon_products`, salvos por `salvar_cupom`. O checkout mostra a prévia com `conferir_cupom`, mas quem calcula é `create_order`.
+- Regras: percentual ou valor fixo por pedido, validade e limite de uso opcionais, um cupom por pedido, sem desconto no frete, artes nunca por menos de R$ 1,00. Pedido não pago segura o uso por 3 dias (`public.usos` e `CUPOM_DIAS` em `mp-checkout`).
 
 ## Proteção das artes
 

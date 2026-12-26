@@ -161,11 +161,19 @@ body.art-hidden main { filter: blur(24px); }
 .hero figure .art img { height: 100%; object-fit: cover; }
 .hero figcaption { display: flex; flex-wrap: wrap; gap: var(--space-md); align-items: center; width: min(100%, 68dvh); justify-content: space-between; font-size: var(--text-sm); color: var(--color-ink-2); }
 .hero figcaption a { color: var(--color-ink); }
+.passa { position: relative; width: min(100%, 68dvh); aspect-ratio: 1; border-radius: var(--radius-tile); overflow: hidden; }
+.faixa { display: flex; height: 100%; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; scrollbar-width: none; }
+.faixa::-webkit-scrollbar { display: none; }
+.faixa > a { flex: 0 0 100%; scroll-snap-align: start; scroll-snap-stop: always; }
+.hero .faixa .art { width: 100%; border-radius: 0; }
+.passa-controles { position: absolute; right: var(--space-sm); bottom: var(--space-sm); z-index: var(--z-raised); display: flex; padding: var(--space-2xs); border-radius: var(--radius-pill); background: var(--color-paper-deep); }
+.passa-controles .chip { display: grid; place-items: center; width: 44px; padding: 0; color: var(--color-ink); }
+.passa + figcaption > a { flex: 1 1 14rem; }
 .hero.portrait figure .art { aspect-ratio: 4 / 5; width: min(100%, 56dvh); border-radius: 50% 50% var(--radius-tile) var(--radius-tile) / 40% 40% var(--radius-tile) var(--radius-tile); }
 @media (max-width: 60rem) {
   .hero { min-height: 0; padding-block: var(--space-xl) var(--space-2xl); }
   .hero .wrap { grid-template-columns: minmax(0, 1fr); gap: var(--space-xl); }
-  .hero figure .art, .hero figcaption { width: 100%; }
+  .hero figure .art, .hero figcaption, .passa { width: 100%; }
 }
 
 /* ---------- rail of artworks (Offer) ---------- */

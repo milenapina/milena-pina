@@ -61,3 +61,19 @@ export const layoutEmail = (titulo: string, corpo: string) => `<!doctype html><h
 
 export const botao = (href: string, txt: string) =>
   `<a href="${href}" style="display:inline-block;background:#ee8a74;color:#2a1217;text-decoration:none;font-weight:bold;padding:12px 22px;border-radius:999px;margin:6px 0">${esc(txt)}</a>`
+
+export interface ItemPedido { id: string; product_id: string; variant_id: string | null; variant_name: string | null; title: string; format: string; unit_price_cents: number; discount_cents: number; quantity: number }
+
+/** Nome da variação comprada; pedidos antigos sem nome usam o formato. */
+export const nomeVariacao = (it: { variant_name?: string | null; format: string }) =>
+  it.variant_name || (it.format === 'digital' ? 'Digital' : 'Tela 15x15')
+
+/** Arquivo que o cliente recebe: o próprio da variação, se houver, ou o original da arte. */
+export async function arquivoDigital(db: SupabaseClient, it: { product_id: string; variant_id: string | null }) {
+  if (it.variant_id) {
+    const { data } = await db.from('variant_files').select('file_path,file_name').eq('variant_id', it.variant_id).maybeSingle()
+    if (data) return data as { file_path: string; file_name: string }
+  }
+  const { data } = await db.from('product_files').select('file_path,file_name').eq('product_id', it.product_id).maybeSingle()
+  return data as { file_path: string; file_name: string } | null
+}

@@ -1,5 +1,5 @@
 // Admin marcou o pedido como enviado: avisa o cliente com o código de rastreio.
-import { admin, botao, cors, enviaEmail, esc, json, layoutEmail, SITE_URL, usuario } from '../_shared/util.ts'
+import { admin, botao, cors, enviaEmail, esc, json, layoutEmail, nomeVariacao, SITE_URL, usuario } from '../_shared/util.ts'
 
 // O envio pode ser por qualquer empresa: o Melhor Rastreio identifica a transportadora pelo código (o cliente cola na página).
 const blocoRastreio = (codigo: string) =>
@@ -21,7 +21,7 @@ Deno.serve(async (req) => {
     if (!reservado?.length) return json({ ok: true, ja_enviado: true })
     const { data: p } = await db.from('profiles').select('nome,email').eq('id', o.user_id).single()
     const telas = o.order_items.filter((i: { format: string }) => i.format === 'tela')
-      .map((i: { quantity: number; title: string }) => `<li>${i.quantity}× ${esc(i.title)}</li>`).join('')
+      .map((i: { quantity: number; title: string; format: string; variant_name: string | null }) => `<li>${i.quantity}× ${esc(i.title)} (${esc(nomeVariacao(i))})</li>`).join('')
     const rastreio = o.tracking_code ? blocoRastreio(o.tracking_code) : ''
     const corpo = `<p>Olá, ${esc((p?.nome || '').split(' ')[0] || 'tudo bem')}! Sua arte do pedido <b>#${o.numero}</b> foi despachada e já está a caminho.</p>
 <ul>${telas}</ul>${rastreio}<p>${botao(`${SITE_URL()}/minha-conta`, 'Ver meus pedidos')}</p>`

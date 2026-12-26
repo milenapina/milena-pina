@@ -1,31 +1,35 @@
 import { Link } from 'react-router-dom'
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import Art from '../components/Art'
 import Contato from '../components/Contato'
 import { useProducts, useSettings } from '../components/useProducts'
 import { brl, wa } from '../lib/format'
 import type { Product } from '../lib/supabase'
+import { variacoesAtivas } from '../lib/variacoes'
 
 const WA_PERSONALIZADA = 'Olá! Quero conversar sobre uma arte personalizada da Pina.'
 
 function Offer({ p }: { p: Product }) {
-  const [tela, setTela] = useState(true)
+  const [tela, setTela] = useState(!!p.mockup_image_url)
+  const variacoes = variacoesAtivas(p)
   return (
     <article className="offer">
       <div className="im">
         <Link to={`/arte/${p.slug}`} aria-label={p.title}>
           <Art src={tela ? p.mockup_image_url : p.art_image_url} alt={p.title} />
         </Link>
-        <div className="tg">
-          <button className="chip" type="button" onClick={() => setTela(!tela)}>
-            {tela ? 'Ver arte digital' : 'Ver na tela 15x15'}
-          </button>
-        </div>
+        {p.mockup_image_url && p.art_image_url && (
+          <div className="tg">
+            <button className="chip" type="button" onClick={() => setTela(!tela)}>
+              {tela ? 'Ver a arte' : 'Ver na tela'}
+            </button>
+          </div>
+        )}
       </div>
       <h3>{p.title}</h3>
       <dl className="prices">
-        <dt>Digital</dt><dd>{p.price_digital_cents ? brl(p.price_digital_cents) : 'Em breve'}</dd>
-        <dt>Tela 15x15</dt><dd>{p.price_tela_cents ? brl(p.price_tela_cents) : 'Em breve'}</dd>
+        {variacoes.map((v) => <Fragment key={v.id}><dt>{v.name}</dt><dd>{brl(v.price_cents)}</dd></Fragment>)}
+        {variacoes.length === 0 && <dt>Em breve</dt>}
       </dl>
       <div><Link className="btn sm" to={`/arte/${p.slug}`}>Quero esta arte</Link></div>
     </article>

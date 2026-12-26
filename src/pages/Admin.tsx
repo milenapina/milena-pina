@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
-import { supabase, type Order, type OrderStatus, type Product } from '../lib/supabase'
-import { brl, dataBR, STATUS_LABEL } from '../lib/format'
-import { marcaDagua } from '../lib/marcaDagua'
+import { supabase, type Order, type OrderStatus } from '../lib/supabase'
+import { brl, cents, dataBR, reais, STATUS_LABEL } from '../lib/format'
+import { nomeVariacao } from '../lib/variacoes'
+import Artes from './AdminArtes'
+import Cupons from './AdminCupons'
 
-type Aba = 'pedidos' | 'artes' | 'lancamento' | 'config'
+type Aba = 'pedidos' | 'artes' | 'cupons' | 'lancamento' | 'config'
 
 export default function Admin() {
   const [aba, setAba] = useState<Aba>('pedidos')
@@ -11,14 +13,15 @@ export default function Admin() {
     <div className="wrap pad app">
       <h1>Admin</h1>
       <div className="admintabs">
-        {(['pedidos', 'artes', 'lancamento', 'config'] as Aba[]).map((a) => (
+        {(['pedidos', 'artes', 'cupons', 'lancamento', 'config'] as Aba[]).map((a) => (
           <button key={a} className={`chip ${aba === a ? 'on' : ''}`} onClick={() => setAba(a)}>
-            {{ pedidos: 'Pedidos', artes: 'Artes', lancamento: 'E-mail de lançamento', config: 'Configurações' }[a]}
+            {{ pedidos: 'Pedidos', artes: 'Artes', cupons: 'Cupons', lancamento: 'E-mail de lançamento', config: 'Configurações' }[a]}
           </button>
         ))}
       </div>
       {aba === 'pedidos' && <Pedidos />}
       {aba === 'artes' && <Artes />}
+      {aba === 'cupons' && <Cupons />}
       {aba === 'lancamento' && <Lancamento />}
       {aba === 'config' && <Config />}
     </div>
@@ -77,7 +80,8 @@ function PedidoAdm({ o, onSave }: { o: OrderAdm; onSave: (o: OrderAdm, s: OrderS
         <span className={`status ${o.status}`}>{STATUS_LABEL[o.status]}</span>
       </header>
       <span className="small">{o.profiles?.email}{o.profiles?.telefone ? ` · ${o.profiles.telefone}` : ''}</span>
-      {(o.order_items || []).map((it) => <span key={it.id}>{it.quantity}× {it.title} ({it.format})</span>)}
+      {(o.order_items || []).map((it) => <span key={it.id}>{it.quantity}× {it.title} ({nomeVariacao(it)})</span>)}
+      {o.discount_cents > 0 && <span className="small">Cupom {o.coupon_code}: −{brl(o.discount_cents)}</span>}
       {o.needs_shipping && (
         <address className="small">
           Entrega: {o.ship_rua}, {o.ship_numero}{o.ship_complemento ? ` ${o.ship_complemento}` : ''}<br />
@@ -98,126 +102,12 @@ function PedidoAdm({ o, onSave }: { o: OrderAdm; onSave: (o: OrderAdm, s: OrderS
   )
 }
 
-const vazio: Partial<Product> = { title: '', slug: '', description: '', price_digital_cents: 1990, price_tela_cents: 18990, active: true, sort_order: 99 }
-const slugify = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
-const reais = (c: number | null | undefined) => (c ? (c / 100).toFixed(2).replace('.', ',') : '')
-const cents = (s: string) => { const n = Math.round(Number(s.replace(/\./g, '').replace(',', '.')) * 100); return n > 0 ? n : null }
-
-function Artes() {
-  const [lista, setLista] = useState<Product[] | null>(null)
-  const [ed, setEd] = useState<Partial<Product> | null>(null)
-  const carregar = () => { supabase.from('products').select('*').order('sort_order').then(({ data }) => setLista((data as Product[]) || [])) }
-  useEffect(carregar, [])
-  if (ed) return <EditArte p={ed} onClose={() => { setEd(null); carregar() }} />
-  return (
-    <div className="stack">
-      <div><button className="btn sm" onClick={() => setEd({ ...vazio })}>+ Nova arte</button></div>
-      <div className="tablewrap">
-        <table>
-          <thead><tr><th>Arte</th><th>Digital</th><th>Tela</th><th>Visível</th><th></th></tr></thead>
-          <tbody>
-            {lista?.map((p) => (
-              <tr key={p.id}>
-                <td>{p.title}</td>
-                <td>{p.price_digital_cents ? brl(p.price_digital_cents) : '—'}</td>
-                <td>{p.price_tela_cents ? brl(p.price_tela_cents) : '—'}</td>
-                <td>{p.active ? 'Sim' : 'Não'}</td>
-                <td><button className="link" onClick={() => setEd(p)}>Editar</button></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </div>
-  )
-}
-
-function EditArte({ p, onClose }: { p: Partial<Product>; onClose: () => void }) {
-  const [f, setF] = useState({ ...p, dig: reais(p.price_digital_cents), tel: reais(p.price_tela_cents) })
-  const [original, setOriginal] = useState<File | null>(null)
-  const [mockup, setMockup] = useState<File | null>(null)
-  const [busy, setBusy] = useState(false)
-  const [erro, setErro] = useState('')
-
-  async function sobeVitrine(file: File, nome: string) {
-    const blob = await marcaDagua(file)
-    const path = `${nome}-${Date.now()}.jpg`
-    const { error } = await supabase.storage.from('vitrine').upload(path, blob, { contentType: 'image/jpeg' })
-    if (error) throw error
-    return supabase.storage.from('vitrine').getPublicUrl(path).data.publicUrl
-  }
-
-  async function salvar() {
-    setErro('')
-    if (!f.title?.trim()) return setErro('Informe o título.')
-    setBusy(true)
-    try {
-      const slug = f.slug?.trim() || slugify(f.title)
-      const row: Partial<Product> = {
-        title: f.title.trim(), slug, description: f.description || '', active: !!f.active, sort_order: Number(f.sort_order) || 0,
-        price_digital_cents: cents(f.dig), price_tela_cents: cents(f.tel),
-      }
-      if (original) row.art_image_url = await sobeVitrine(original, `${slug}-arte`)
-      if (mockup) row.mockup_image_url = await sobeVitrine(mockup, `${slug}-tela`)
-      let id = p.id
-      if (id) {
-        const { error } = await supabase.from('products').update(row).eq('id', id)
-        if (error) throw error
-      } else {
-        const { data, error } = await supabase.from('products').insert(row).select('id').single()
-        if (error) throw error
-        id = data.id
-      }
-      if (original) {
-        const ext = original.name.split('.').pop()?.toLowerCase() || 'jpg'
-        const path = `${id}/${slug}.${ext}`
-        const { error } = await supabase.storage.from('artes-originais').upload(path, original, { upsert: true, contentType: original.type })
-        if (error) throw error
-        const { error: e2 } = await supabase.from('product_files').upsert({ product_id: id, file_path: path, file_name: `${slug}.${ext}` })
-        if (e2) throw e2
-      }
-      onClose()
-    } catch (e) {
-      setErro(`Não foi possível salvar: ${(e as Error).message}`)
-    } finally { setBusy(false) }
-  }
-
-  return (
-    <div className="panel stack">
-      <h3>{p.id ? 'Editar arte' : 'Nova arte'}</h3>
-      <label>Título<input value={f.title || ''} onChange={(e) => setF({ ...f, title: e.target.value })} /></label>
-      <label>Endereço (slug)<input value={f.slug || ''} placeholder={slugify(f.title || '')} onChange={(e) => setF({ ...f, slug: slugify(e.target.value) })} /></label>
-      <label>Descrição<textarea rows={3} value={f.description || ''} onChange={(e) => setF({ ...f, description: e.target.value })} /></label>
-      <div className="two">
-        <label>Preço digital (R$)<input inputMode="decimal" value={f.dig} onChange={(e) => setF({ ...f, dig: e.target.value })} placeholder="vazio = indisponível" /></label>
-        <label>Preço tela 15x15 (R$)<input inputMode="decimal" value={f.tel} onChange={(e) => setF({ ...f, tel: e.target.value })} placeholder="vazio = indisponível" /></label>
-      </div>
-      <div className="two">
-        <label>Ordem<input type="number" value={f.sort_order ?? 0} onChange={(e) => setF({ ...f, sort_order: Number(e.target.value) })} /></label>
-        <label className="check"><input type="checkbox" checked={!!f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} /><span>Visível no site</span></label>
-      </div>
-      <label>Arquivo original da arte (alta resolução)
-        <input type="file" accept="image/*" onChange={(e) => setOriginal(e.target.files?.[0] || null)} />
-      </label>
-      <span className="small">O original fica guardado em área privada e só é liberado ao cliente depois do pagamento. O site mostra uma cópia de 800px com marca d'água, gerada automaticamente.</span>
-      <label>Foto da tela (mockup)
-        <input type="file" accept="image/*" onChange={(e) => setMockup(e.target.files?.[0] || null)} />
-      </label>
-      {erro && <p className="err">{erro}</p>}
-      <div className="row">
-        <button className="btn" disabled={busy} onClick={salvar}>{busy ? 'Salvando…' : 'Salvar'}</button>
-        <button className="btn ghost" onClick={onClose}>Cancelar</button>
-      </div>
-    </div>
-  )
-}
-
 const CFG = [
   { key: 'frete_minimo_cents', label: 'Frete mínimo (R$)', reais: true },
   { key: 'shipping_flat_cents', label: 'Frete reserva, usado se o cálculo pelo CEP falhar (R$)', reais: true },
   { key: 'frete_cep_origem', label: 'CEP de onde as telas saem', reais: false },
-  { key: 'frete_peso_kg', label: 'Peso de uma tela embalada (kg)', reais: false },
-  { key: 'frete_dimensoes_cm', label: 'Medidas da embalagem (largura x altura x comprimento, cm)', reais: false },
+  { key: 'frete_peso_kg', label: 'Peso padrão de uma tela embalada (kg)', reais: false },
+  { key: 'frete_dimensoes_cm', label: 'Medidas padrão da embalagem (largura x altura x comprimento, cm)', reais: false },
 ] as const
 
 function Config() {
@@ -240,7 +130,7 @@ function Config() {
   }
   return (
     <div className="panel stack">
-      <p className="small">O frete das telas é calculado pelo CEP no Melhor Envio (a opção mais barata) e nunca fica abaixo do mínimo.</p>
+      <p className="small">O frete das telas é calculado pelo CEP no Melhor Envio (a opção mais barata) e nunca fica abaixo do mínimo. Peso e medidas padrão valem para as variações físicas que não têm os seus próprios.</p>
       {CFG.map((c) => (
         <label key={c.key}>{c.label}<input inputMode={c.reais ? 'decimal' : 'text'} value={v[c.key] || ''} onChange={(e) => setV({ ...v, [c.key]: e.target.value })} /></label>
       ))}

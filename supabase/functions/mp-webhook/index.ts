@@ -1,5 +1,5 @@
 // Recebe avisos do Mercado Pago. Nunca confia no corpo do aviso: consulta o pagamento na API do MP.
-import { admin, arquivoDigital, botao, brl, enviaEmail, env, esc, layoutEmail, nomeVariacao, SITE_URL } from '../_shared/util.ts'
+import { admin, arquivosDigitais, botao, brl, enviaEmail, env, esc, layoutEmail, nomeVariacao, SITE_URL } from '../_shared/util.ts'
 
 async function assinaturaValida(req: Request, dataId: string) {
   const secret = Deno.env.get('MP_WEBHOOK_SECRET')
@@ -76,11 +76,16 @@ async function emailCompraAprovada(db: any, o: any) {
   for (const it of o.order_items) {
     let extra = ''
     if (it.format === 'digital') {
-      const f = await arquivoDigital(db, it)
-      if (f) {
+      const arquivos = await arquivosDigitais(db, it)
+      const varios = arquivos.length > 1
+      const nota = (t: string) => `<span style="font-size:13px;color:#cdbfae">${t}</span>`
+      let links = 0
+      for (const f of arquivos) {
+        if (!f.file_path) { extra += `<br>${nota(varios ? `${esc(f.title)}: o arquivo será enviado em breve.` : 'O arquivo será enviado em breve.')}`; continue }
         const { data: s } = await db.storage.from('artes-originais').createSignedUrl(f.file_path, 60 * 60 * 24 * 7, { download: f.file_name })
-        if (s?.signedUrl) extra = `<br>${botao(s.signedUrl, 'Baixar arquivo')} <span style="font-size:13px;color:#cdbfae">(link válido por 7 dias; depois baixe em Minha conta)</span>`
-      } else extra = '<br><span style="font-size:13px;color:#cdbfae">O arquivo será enviado em breve.</span>'
+        if (s?.signedUrl) { links++; extra += `<br>${botao(s.signedUrl, varios ? `Baixar ${f.title}` : 'Baixar arquivo')}` }
+      }
+      if (links) extra += `${varios ? '<br>' : ' '}${nota(`(${links > 1 ? 'links válidos' : 'link válido'} por 7 dias; depois baixe em Minha conta)`)}`
     }
     linhas.push(`<p style="margin:0 0 14px">${it.quantity}× <b>${esc(it.title)}</b> · ${esc(nomeVariacao(it))}${extra}</p>`)
   }
@@ -89,7 +94,7 @@ async function emailCompraAprovada(db: any, o: any) {
 ${linhas.join('')}
 ${o.discount_cents > 0 ? `<p>Desconto${o.coupon_code ? ` (cupom ${esc(o.coupon_code)})` : ''}: <b>-${brl(o.discount_cents)}</b></p>` : ''}
 <p>Total: <b>${brl(o.total_cents)}</b></p>
-${tela ? '<p>Sua tela entra em produção agora. Quando ela for despachada, você recebe outro e-mail com o código de rastreio.</p>' : ''}
+${tela ? '<p>Seu pedido entra em produção agora. Quando ele for despachado, você recebe outro e-mail com o código de rastreio.</p>' : ''}
 <p>${botao(`${site}/minha-conta`, 'Ver meus pedidos')}</p>`
   return enviaEmail(p.email, `Compra aprovada · pedido #${o.numero}`, layoutEmail('Compra aprovada', corpo))
 }

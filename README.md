@@ -45,6 +45,7 @@ A URL e a chave publishable já são o padrão em `src/lib/supabase.ts`; `VITE_P
 
 - Cada arte (`products`) tem variações em `product_variants` (nome, física ou digital, preço, ativa, peso e medidas) e uma principal. No enum, `tela` quer dizer física. O admin salva por `salvar_produto`. As colunas `products.price_*_cents` ficam sincronizadas por gatilho só por compatibilidade.
 - Variação digital pode ter arquivo próprio (`variant_files`); sem ele, o cliente recebe o original da arte (`product_files`).
+- Box: produto com artes em `box_items`. Preço, frete e cupom vêm das variações dele, como em qualquer arte; na digital, `arquivosDigitais` (`_shared/util.ts`) entrega o original de cada arte. A série é o texto de `products.serie`. Tudo editável em Admin > Artes.
 - Cupons em `coupons` e `coupon_products`, salvos por `salvar_cupom`. O checkout mostra a prévia com `conferir_cupom`, mas quem calcula é `create_order`.
 - Regras: percentual ou valor fixo por pedido, validade e limite de uso opcionais, um cupom por pedido, sem desconto no frete, artes nunca por menos de R$ 1,00. Pedido não pago segura o uso por 3 dias (`public.usos` e `CUPOM_DIAS` em `mp-checkout`).
 

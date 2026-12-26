@@ -5,12 +5,12 @@ import type { Product } from '../lib/supabase'
 
 const INTERVALO_MS = 5000
 
-type Slide = Pick<Product, 'title' | 'slug' | 'art_image_url' | 'mockup_image_url'>
+type Slide = Pick<Product, 'title' | 'slug' | 'art_image_url' | 'mockup_image_url' | 'box_items'>
 
 // Primeira arte, mostrada enquanto a lista não chega (ou se ela falhar)
 const RESERVA: Slide = {
   title: 'Aquieta meu coração', slug: 'aquieta-meu-coracao',
-  art_image_url: '/img/wm-aquieta.jpg', mockup_image_url: '/img/wm-tela-aquieta.jpg',
+  art_image_url: '/img/wm-aquieta.jpg', mockup_image_url: '/img/wm-tela-aquieta.jpg', box_items: [],
 }
 
 /** Abertura da página inicial: as artes ativas da loja deslizam de uma para a outra. */
@@ -67,7 +67,7 @@ export default function ArtesPassando({ list }: { list: Product[] | null }) {
 
   const slide = (a: Slide, i: number) => (
     <Link key={i} to={`/arte/${a.slug}`} tabIndex={-1} aria-hidden={i !== atual}>
-      <Art src={imagem(a)} alt={naTela(a) ? `Tela 15x15 com a arte ${a.title}` : `Arte digital ${a.title}`} eager={i === 0} />
+      <Art src={imagem(a)} alt={a.box_items?.length ? a.title : naTela(a) ? `Tela 15x15 com a arte ${a.title}` : `Arte digital ${a.title}`} eager={i === 0} />
     </Link>
   )
 

@@ -85,12 +85,23 @@ export interface ItemPedido { id: string; product_id: string; variant_id: string
 export const nomeVariacao = (it: { variant_name?: string | null; format: string }) =>
   it.variant_name || (it.format === 'digital' ? 'Digital' : 'Tela 15x15')
 
-/** Arquivo que o cliente recebe: o próprio da variação, se houver, ou o original da arte. */
-export async function arquivoDigital(db: SupabaseClient, it: { product_id: string; variant_id: string | null }) {
+export interface Arquivo { title: string; file_path: string | null; file_name: string }
+
+/** Arquivos que o cliente recebe: o próprio da variação, se houver; no box, o original de cada arte; senão, o original da arte. Sem original cadastrado, file_path vem nulo. */
+export async function arquivosDigitais(db: SupabaseClient, it: { product_id: string; variant_id: string | null; title: string }): Promise<Arquivo[]> {
   if (it.variant_id) {
-    const { data } = await db.from('variant_files').select('file_path,file_name').eq('variant_id', it.variant_id).maybeSingle()
-    if (data) return data as { file_path: string; file_name: string }
+    const { data, error } = await db.from('variant_files').select('file_path,file_name').eq('variant_id', it.variant_id).maybeSingle()
+    if (error) throw error
+    if (data) return [{ title: it.title, ...data }]
   }
-  const { data } = await db.from('product_files').select('file_path,file_name').eq('product_id', it.product_id).maybeSingle()
-  return data as { file_path: string; file_name: string } | null
+  const { data: box, error: e1 } = await db.from('box_items').select('product_id, products!box_items_product_id_fkey(title)').eq('box_id', it.product_id).order('sort_order')
+  if (e1) throw e1
+  // deno-lint-ignore no-explicit-any
+  const artes = box.length ? box.map((b: any) => ({ id: b.product_id as string, title: b.products.title as string })) : [{ id: it.product_id, title: it.title }]
+  const { data: arqs, error: e2 } = await db.from('product_files').select('product_id,file_path,file_name').in('product_id', artes.map((a) => a.id))
+  if (e2) throw e2
+  return artes.map((a) => {
+    const f = arqs.find((x) => x.product_id === a.id)
+    return { title: a.title, file_path: f?.file_path ?? null, file_name: f?.file_name ?? '' }
+  })
 }

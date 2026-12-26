@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { supabase, type Format, type Product, type Variant } from '../lib/supabase'
+import { PRODUTO, supabase, type Format, type Product, type Variant } from '../lib/supabase'
 import { brl, cents, numero, reais } from '../lib/format'
 import { marcaDagua } from '../lib/marcaDagua'
+import { artesDoBox } from '../lib/variacoes'
 
 const slugify = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const dec = (n: number | null) => (n ? String(n).replace('.', ',') : '')
@@ -34,6 +35,7 @@ const ordenadas = (p: Partial<Product>) => [...(p.product_variants || [])].sort(
 const ERROS: Record<string, string> = {
   nome_repetido: 'Duas variações estão com o mesmo nome.',
   products_slug_key: 'Já existe uma arte com este endereço.',
+  box_dentro_de_box: 'Um box não pode fazer parte de outro box.',
   acesso_restrito: 'Sua conta não tem acesso de administrador.',
 }
 
@@ -42,27 +44,28 @@ export default function Artes() {
   const [ed, setEd] = useState<Partial<Product> | null>(null)
   const [erro, setErro] = useState('')
   const carregar = () => {
-    supabase.from('products').select('*, product_variants(*)').order('sort_order').then(({ data, error }) => {
+    supabase.from('products').select(PRODUTO).order('sort_order').then(({ data, error }) => {
       setErro(error ? 'Não foi possível carregar as artes.' : '')
-      setLista((data as Product[]) || [])
+      setLista((data as unknown as Product[]) || [])
     })
   }
   useEffect(carregar, [])
-  if (ed) return <EditArte p={ed} onClose={() => { setEd(null); carregar() }} />
+  if (ed) return <EditArte p={ed} artes={(lista || []).filter((a) => a.id !== ed.id && !artesDoBox(a).length)} onClose={() => { setEd(null); carregar() }} />
   return (
     <div className="stack">
       <div><button className="btn sm" onClick={() => setEd({ title: '', slug: '', description: '', active: true, sort_order: 99 })}>+ Nova arte</button></div>
       {erro && <p className="err">{erro}</p>}
       <div className="tablewrap">
         <table>
-          <thead><tr><th>Arte</th><th>Principal</th><th>Outras variações</th><th>Visível</th><th></th></tr></thead>
+          <thead><tr><th>Arte</th><th>Série</th><th>Principal</th><th>Outras variações</th><th>Visível</th><th></th></tr></thead>
           <tbody>
             {lista?.map((p) => {
               const vs = ordenadas(p)
               const rotulo = (v: Variant) => `${v.name} ${brl(v.price_cents)}${v.active ? '' : ' (inativa)'}`
               return (
                 <tr key={p.id}>
-                  <td>{p.title}</td>
+                  <td>{p.title}{artesDoBox(p).length > 0 && ` (box com ${artesDoBox(p).length} artes)`}</td>
+                  <td>{p.serie || '—'}</td>
                   <td>{vs.filter((v) => v.is_primary).map(rotulo).join('') || '—'}</td>
                   <td>{vs.filter((v) => !v.is_primary).map((v) => <div key={v.id}>{rotulo(v)}</div>)}</td>
                   <td>{p.active ? 'Sim' : 'Não'}</td>
@@ -77,9 +80,10 @@ export default function Artes() {
   )
 }
 
-function EditArte({ p, onClose }: { p: Partial<Product>; onClose: () => void }) {
+function EditArte({ p, artes, onClose }: { p: Partial<Product>; artes: Product[]; onClose: () => void }) {
   const [id, setId] = useState(p.id)
-  const [f, setF] = useState({ title: p.title || '', slug: p.slug || '', description: p.description || '', active: !!p.active, sort_order: p.sort_order ?? 0 })
+  const [f, setF] = useState({ title: p.title || '', slug: p.slug || '', description: p.description || '', active: !!p.active, sort_order: p.sort_order ?? 0, serie: p.serie || '' })
+  const [box, setBox] = useState<string[]>(() => artesDoBox({ box_items: p.box_items || [] }).map((a) => a.id))
   const [vars, setVars] = useState<VarForm[]>(() => p.id
     ? ordenadas(p).map(doBanco)
     : [
@@ -132,7 +136,7 @@ function EditArte({ p, onClose }: { p: Partial<Product>; onClose: () => void }) 
     try {
       const slug = f.slug.trim() || slugify(f.title)
       const produto = {
-        id, title: f.title.trim(), slug, description: f.description, active: f.active, sort_order: Number(f.sort_order) || 0,
+        id, title: f.title.trim(), slug, description: f.description, active: f.active, sort_order: Number(f.sort_order) || 0, serie: f.serie, box,
         art_image_url: original ? await sobeVitrine(original, `${slug}-arte`) : null,
         mockup_image_url: mockup ? await sobeVitrine(mockup, `${slug}-tela`) : null,
       }
@@ -177,9 +181,18 @@ function EditArte({ p, onClose }: { p: Partial<Product>; onClose: () => void }) 
       <label>Título<input value={f.title} onChange={(e) => setF({ ...f, title: e.target.value })} /></label>
       <label>Endereço (slug)<input value={f.slug} placeholder={slugify(f.title)} onChange={(e) => setF({ ...f, slug: slugify(e.target.value) })} /></label>
       <label>Descrição<textarea rows={3} value={f.description} onChange={(e) => setF({ ...f, description: e.target.value })} /></label>
+      <label>Série (opcional, como aparece no site)<input value={f.serie} maxLength={60} placeholder="Ex.: Série Inquietações" onChange={(e) => setF({ ...f, serie: e.target.value })} /></label>
       <div className="two">
         <label>Ordem<input type="number" value={f.sort_order} onChange={(e) => setF({ ...f, sort_order: Number(e.target.value) })} /></label>
         <label className="check"><input type="checkbox" checked={f.active} onChange={(e) => setF({ ...f, active: e.target.checked })} /><span>Visível no site</span></label>
+      </div>
+
+      <h3>Artes do box</h3>
+      <p className="small">Só para box: marque as artes que vêm no pacote, na ordem em que devem aparecer. Na variação digital, o cliente recebe o arquivo original de cada uma. Sem nada marcado, é uma arte avulsa.</p>
+      <div className="lista-artes">
+        {artes.map((a) => (
+          <label key={a.id} className="check"><input type="checkbox" checked={box.includes(a.id)} onChange={(e) => setBox(e.target.checked ? [...box, a.id] : box.filter((x) => x !== a.id))} /><span>{a.title}</span></label>
+        ))}
       </div>
 
       <h3>Variações</h3>
@@ -213,7 +226,7 @@ function EditArte({ p, onClose }: { p: Partial<Product>; onClose: () => void }) 
               <span className="small">Peso e medidas da peça já embalada, para o frete. Vazio usa o padrão da aba Configurações.</span>
             </>
           ) : (
-            <label>Arquivo próprio desta variação (opcional; sem ele, o cliente recebe o original da arte)
+            <label>Arquivo próprio desta variação (opcional; sem ele, o cliente recebe o original da arte ou, no box, o de cada arte)
               <input type="file" onChange={(e) => muda(v.key, { arquivo: e.target.files?.[0] || null })} />
             </label>
           )}

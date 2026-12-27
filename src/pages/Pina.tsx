@@ -125,7 +125,7 @@ export default function Pina() {
             <img className="photo" src="/img/milena-tela.jpg" alt="Milena Pina segurando uma de suas telas pintadas à mão" loading="lazy" />
             <div className="cols">
               <p><b>A Pina existe para comunicar o eterno através da arte, sem limitar suas formas de expressão.</b> Pinturas digitais com palavras que acalmam, confrontam e chamam para perto, disponíveis em arquivo digital ou em tela 15x15 de borda grossa.</p>
-              <p>A Pina é uma marca artística e criativa idealizada pela cantora e artista Milena Pina, que nasce do desejo de comunicar o evangelho de Jesus Cristo através das mais diversas expressões da arte.</p>
+              <p>A Pina é uma marca artística e criativa idealizada pela cantora e artista <Link to="/milena">Milena Pina</Link>, que nasce do desejo de comunicar o evangelho de Jesus Cristo através das mais diversas expressões da arte.</p>
               <p>Concebida como uma extensão de seu universo artístico, a Pina busca materializar o sagrado por meio de criações autorais, artes visuais, design e objetos que carregam significado e identidade.</p>
               <p>Mais do que uma marca de produtos, a Pina pretende ser um espaço de expressão, contemplação e liberdade criativa, onde a arte não precisa se limitar às convenções do meio cristão para comunicar aquilo que é eterno. Sua visão é também acolher outros artistas, promovendo colaborações, exposições e experiências que aproximem a arte, a fé e a vida cotidiana.</p>
             </div>
@@ -149,18 +149,7 @@ export default function Pina() {
         </div>
       </section>
 
-      <section className="sec" id="milena">
-        <div className="wrap split wide-left">
-          <div className="text">
-            <h2>Quem está por trás da Pina</h2>
-            <p className="lead">A Pina nasce do universo da cantora, compositora e artista Milena Pina.</p>
-            <Link className="btn ghost" to="/milena">Conheça a Milena</Link>
-          </div>
-          <img className="photo" src="/img/milena.jpg" alt="Milena Pina sorrindo, de jaqueta jeans" loading="lazy" />
-        </div>
-      </section>
-
-      <Contato />
+      <Contato texto="Orçamentos de artes, telas e artes personalizadas." />
     </>
   )
 }

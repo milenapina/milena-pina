@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom'
-import { CNPJ } from '../lib/format'
+import { CNPJ, RAZAO_SOCIAL } from '../lib/format'
 
 const ATUALIZADO = '27 de dezembro de 2026'
 
@@ -8,7 +8,7 @@ export function Termos() {
     <div className="wrap pad legal">
       <h1>Termos de uso</h1>
       <p className="small">Atualizado em {ATUALIZADO}.</p>
-      <p>Este site (milenapina.com.br) é mantido por Milena Pina (CNPJ {CNPJ}) para a venda das artes da marca Pina. Ao criar uma conta ou fazer uma compra você concorda com estes termos.</p>
+      <p>Este site (milenapina.com.br) é mantido por {RAZAO_SOCIAL} (CNPJ {CNPJ}) para a venda das artes da marca Pina. A loja funciona só pela internet, com atendimento por WhatsApp e e-mail. Ao criar uma conta ou fazer uma compra você concorda com estes termos.</p>
       <h2>Compras e pagamento</h2>
       <p>Os pagamentos são processados pelo Mercado Pago. O pedido só é confirmado depois que o Mercado Pago aprova o pagamento. Os preços exibidos são em reais e podem mudar sem aviso, valendo sempre o preço do momento da compra.</p>
       <h2>Artes digitais</h2>
@@ -43,7 +43,7 @@ export function Privacidade() {
       <h2>Segurança</h2>
       <p>Cada cliente só enxerga os próprios dados. O CPF aparece mascarado na sua conta e não é exibido a terceiros. A conexão com o site é criptografada (HTTPS).</p>
       <h2>Contato do responsável</h2>
-      <p>Milena Pina, CNPJ {CNPJ}<br />contato@milenapina.com.br<br /><Link to="/termos">Termos de uso</Link></p>
+      <p>{RAZAO_SOCIAL}, CNPJ {CNPJ}<br />contato@milenapina.com.br<br /><Link to="/termos">Termos de uso</Link></p>
     </div>
   )
 }

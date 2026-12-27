@@ -1,6 +1,6 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
-import { CNPJ } from '../lib/format'
+import { CNPJ, RAZAO_SOCIAL } from '../lib/format'
 import { useCart } from '../lib/cart'
 import { useAuth } from '../lib/auth'
 import { useVendasNovas } from '../lib/vendasNovas'
@@ -45,7 +45,7 @@ export default function Layout() {
           <div>
             <p className="mark"><Logo /></p>
             <p>Pina é a marca de artes de Milena Pina, cantora, compositora e artista. Pagamentos pelo Mercado Pago; artes digitais entregues por e-mail e telas despachadas por nós.</p>
-            <p className="small">CNPJ {CNPJ}</p>
+            <p className="small">{RAZAO_SOCIAL} · CNPJ {CNPJ}</p>
           </div>
           <nav aria-label="Rodapé">
             <Link to="/termos">Termos de uso</Link>

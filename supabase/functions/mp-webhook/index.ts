@@ -89,7 +89,7 @@ async function avisoDeVenda(db: any, o: any) {
   const contato = [c?.nome, c?.email, c?.telefone].filter(Boolean).map((x: string) => esc(x)).join('<br>')
   const entrega = o.needs_shipping
     ? `<p><b>Entrega</b><br>${esc(`${o.ship_rua}, ${o.ship_numero}${o.ship_complemento ? ` ${o.ship_complemento}` : ''}`)}<br>${esc(`${o.ship_bairro}, ${o.ship_cidade}/${o.ship_uf}`)}<br>CEP ${esc(o.ship_cep || '')}${o.shipping_service ? `<br>${esc(o.shipping_service)}` : ''}</p>`
-    : '<p>Só arte digital: o cliente já recebeu o arquivo por e-mail.</p>'
+    : '<p>Só arte digital: o cliente recebe o arquivo por e-mail, não há nada para despachar.</p>'
   const org = o.origem?.fonte ? `<p>Veio de: <b>${esc([o.origem.fonte, o.origem.campanha].filter(Boolean).join(' · '))}</b></p>` : ''
   const corpo = `<p>Pagamento aprovado no pedido <b>#${o.numero}</b>.</p>
 <ul>${itens}</ul>

@@ -1,7 +1,9 @@
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
+import { CNPJ } from '../lib/format'
 import { useCart } from '../lib/cart'
 import { useAuth } from '../lib/auth'
+import { useVendasNovas } from '../lib/vendasNovas'
 import ArtGuard from './ArtGuard'
 import Logo from './Logo'
 
@@ -9,6 +11,7 @@ export default function Layout() {
   const items = useCart()
   const { session, isAdmin } = useAuth()
   const n = items.reduce((s, i) => s + i.quantity, 0)
+  const novas = useVendasNovas(isAdmin)
   const { pathname, hash } = useLocation()
 
   useEffect(() => {
@@ -26,7 +29,7 @@ export default function Layout() {
             <NavLink to="/milena">Milena Pina</NavLink>
           </div>
           <div className="navright">
-            {isAdmin && <NavLink to="/admin">Admin</NavLink>}
+            {isAdmin && <NavLink to="/admin" aria-label={novas ? `Admin, ${novas} vendas novas` : undefined}>Admin{novas > 0 && <span className="badge">{novas}</span>}</NavLink>}
             <NavLink to="/carrinho" aria-label={`Carrinho, ${n} itens`}>
               Carrinho{n > 0 && <span className="badge">{n}</span>}
             </NavLink>
@@ -42,6 +45,7 @@ export default function Layout() {
           <div>
             <p className="mark"><Logo /></p>
             <p>Pina é a marca de artes de Milena Pina, cantora, compositora e artista. Pagamentos pelo Mercado Pago; artes digitais entregues por e-mail e telas despachadas por nós.</p>
+            <p className="small">CNPJ {CNPJ}</p>
           </div>
           <nav aria-label="Rodapé">
             <Link to="/termos">Termos de uso</Link>

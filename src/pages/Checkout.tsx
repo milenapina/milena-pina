@@ -6,6 +6,7 @@ import { nomeVariacao } from '../lib/variacoes'
 import { useAuth } from '../lib/auth'
 import { cpfValido, maskCEP, maskCPF, onlyDigits } from '../lib/cpf'
 import { supabase } from '../lib/supabase'
+import { registrarOrigem } from '../lib/origem'
 import { usePagamento } from '../components/EsperaPagamento'
 import { useSettings } from '../components/useProducts'
 
@@ -140,6 +141,7 @@ export default function Checkout() {
       pagamento.cancelar()
       return
     }
+    await registrarOrigem(visitante ? null : r.data as string, visitante ? chave : null)
     cart.clear()
     await (visitante ? pagamento.abrirVisitante(chave) : pagamento.abrir(r.data as string))
   }
@@ -203,6 +205,7 @@ export default function Checkout() {
               <span>{brl(i.unit_price_cents * i.quantity)}</span>
             </div>
           ))}
+          {items.some((i) => i.format === 'digital') && <p className="small">Arte digital: confira a escolha antes de pagar. O arquivo é entregue assim que o pagamento é aprovado e não é trocado por outra arte (<Link to="/termos" target="_blank">Termos</Link>).</p>}
           {visitante ? (
             <p className="small">Tem cupom de desconto? Ele vale para quem tem conta: <Link to="/entrar?volta=/checkout">entre</Link> ou <Link to="/cadastro?volta=/checkout">cadastre-se</Link> para usar.</p>
           ) : cupom ? (

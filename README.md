@@ -30,7 +30,7 @@ A URL e a chave publishable já são o padrão em `src/lib/supabase.ts`; `VITE_P
 4. Na GoDaddy (DNS de milenapina.com.br): registros que o Lovable mostrar para o domínio raiz (A `@` → `185.158.133.1` e TXT `_lovable`).
 
 1. Aplicar as migrações de `supabase/migrations/` (em ordem).
-2. Publicar as funções: `frete`, `mp-checkout`, `mp-webhook` (sem JWT, ver `supabase/config.toml`), `download-art`, `order-shipped`, `send-launch`.
+2. Publicar as funções: `frete`, `mp-checkout`, `mp-webhook` (sem JWT, ver `supabase/config.toml`), `download-art`, `order-shipped`, `send-launch`, `lembrete-pagamento` (sem JWT; publicar antes de aplicar a migração `lembrete_agendado`).
 3. Segredos das funções (Dashboard → Edge Functions → Secrets):
    - `MP_ACCESS_TOKEN`: Access Token de produção do Mercado Pago.
    - `MP_WEBHOOK_SECRET` (opcional, recomendado): assinatura secreta do webhook no painel do Mercado Pago.
@@ -48,6 +48,13 @@ A URL e a chave publishable já são o padrão em `src/lib/supabase.ts`; `VITE_P
 - Box: produto com artes em `box_items`. Preço, frete e cupom vêm das variações dele, como em qualquer arte; na digital, `arquivosDigitais` (`_shared/util.ts`) entrega o original de cada arte. A série é o texto de `products.serie`. Tudo editável em Admin > Artes.
 - Cupons em `coupons` e `coupon_products`, salvos por `salvar_cupom`. O checkout mostra a prévia com `conferir_cupom`, mas quem calcula é `create_order`.
 - Regras: percentual ou valor fixo por pedido, validade e limite de uso opcionais, um cupom por pedido, sem desconto no frete, artes nunca por menos de R$ 1,00. Pedido não pago segura o uso por 3 dias (`public.usos` e `CUPOM_DIAS` em `mp-checkout`).
+
+## Avisos de venda, lembrete e origem
+
+- **Venda nova:** pagamento aprovado gera e-mail para todos os admins (`mp-webhook`) e um contador no menu Admin, até alguém marcar como vista (`orders.visto_admin_em`).
+- **Lembrete de pagamento:** `lembrete-pagamento` roda de hora em hora (pg_cron, 9h às 20h de Brasília) e manda um único e-mail por pedido, de 3 a 48 horas sem pagamento (`reservar_lembretes`).
+- **Origem:** `src/lib/origem.ts` guarda por 30 dias de onde a pessoa veio (`utm_*` ou site anterior) e anota no pedido (`registrar_origem`). Relatório e gerador de links em Admin > Origem das vendas. `/inquietacoes` é o endereço curto para os vídeos: abre o box e conta como YouTube.
+- **Imagem nos links:** o build (`vite.config.ts`) lê as artes ativas e grava um HTML por arte com título e imagem. Arte nova ou alterada só muda a prévia do link depois do próximo Publish.
 
 ## Proteção das artes
 

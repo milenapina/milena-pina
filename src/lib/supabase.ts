@@ -62,6 +62,9 @@ export interface OrderItem {
   quantity: number
 }
 
+/** De onde o cliente veio (lib/origem.ts). */
+export interface Origem { fonte?: string; meio?: string; campanha?: string; conteudo?: string }
+
 export interface Order {
   id: string
   numero: number
@@ -82,5 +85,9 @@ export interface Order {
   ship_uf: string | null
   tracking_code: string | null
   created_at: string
+  paid_at: string | null
+  /** Quando o admin marcou a venda como vista. */
+  visto_admin_em: string | null
+  origem: Origem | null
   order_items?: OrderItem[]
 }

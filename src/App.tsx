@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { Route, Routes, useNavigate } from 'react-router-dom'
+import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import Layout from './components/Layout'
 import RequireAuth from './components/RequireAuth'
 import { useAuth } from './lib/auth'
@@ -38,6 +38,8 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Pina />} />
         <Route path="milena" element={<Milena />} />
+        {/* endereço curto para a descrição dos vídeos; a origem (YouTube) é marcada em lib/origem.ts */}
+        <Route path="inquietacoes" element={<Navigate to="/arte/box-inquietacoes" replace />} />
         <Route path="arte/:slug" element={<Arte />} />
         <Route path="carrinho" element={<Carrinho />} />
         <Route path="checkout" element={<RequireAuth visitante><Checkout /></RequireAuth>} />

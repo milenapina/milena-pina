@@ -8,3 +8,7 @@ verify_jwt = false
 
 [functions.comprar-sem-conta]
 verify_jwt = false
+
+# Chamada pelo agendamento do banco; não recebe dados.
+[functions.lembrete-pagamento]
+verify_jwt = false

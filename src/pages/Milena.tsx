@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import Contato from '../components/Contato'
 import { wa } from '../lib/format'
+import { useTitulo } from '../lib/titulo'
 
 const videos: [string, string, string][] = [
   ['Inquietações', 'CidVhz2dA-Y', 'Clipe oficial'],
@@ -15,6 +16,7 @@ const videos: [string, string, string][] = [
 ]
 
 export default function Milena() {
+  useTitulo('Milena Pina')
   return (
     <>
       <header className="hero portrait">
@@ -59,9 +61,10 @@ export default function Milena() {
             </a>
             <div className="text">
               <h3 className="feat-title">Inquietações</h3>
-              <p>O lançamento que apresenta o universo autoral da Milena: canções sobre a inquietação da alma, o medo e o chamado para perto.</p>
+              <p>O lançamento que apresenta o universo autoral da Milena: canções sobre a inquietação da alma, o medo e o chamado para perto. A música também virou uma série de quatro pinturas.</p>
+              <Link className="btn" to="/arte/box-inquietacoes">Ver as artes de “Inquietações”</Link>
               <div className="row">
-                <a className="btn" href="https://www.youtube.com/@MilenaPinaOficial" target="_blank" rel="noopener">Canal no YouTube</a>
+                <a className="btn ghost" href="https://www.youtube.com/@MilenaPinaOficial" target="_blank" rel="noopener">Canal no YouTube</a>
                 <a className="btn ghost" href="https://open.spotify.com/artist/5X6tyKMy92BmrhSJaxlmAt" target="_blank" rel="noopener">Ouvir no Spotify</a>
               </div>
             </div>

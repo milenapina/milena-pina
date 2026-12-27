@@ -117,6 +117,22 @@ export default function Pina() {
         </div>
       </section>
 
+      <section className="sec on-musgo" id="personalizada">
+        <div className="wrap rows-wrap">
+          <div className="headblock">
+            <h2>Arte personalizada</h2>
+            <p>Uma frase, um versículo, uma canção ou um momento seu transformado em pintura. Cada peça é feita sob orçamento e com alinhamento prévio, para que a arte carregue de verdade o que você quer guardar.</p>
+            <div><a className="btn" href={wa(WA_PERSONALIZADA)} target="_blank" rel="noopener">Pedir orçamento</a></div>
+          </div>
+          <ol className="rows numbered">
+            <li><h3>Conversa</h3><p>Você conta a ideia, a frase e para quem é.</p></li>
+            <li><h3>Orçamento</h3><p>Formato (digital ou tela), tamanho, prazo e valor combinados antes de começar.</p></li>
+            <li><h3>Criação</h3><p>A arte é pintada e os detalhes alinhados com você.</p></li>
+            <li><h3>Entrega</h3><p>Arquivo digital em alta ou tela pronta para expor, no tamanho que você escolher.</p></li>
+          </ol>
+        </div>
+      </section>
+
       <section className="sec on-vinho" id="sobre-pina">
         <div className="wrap">
           <h2 className="visually-hidden">Sobre a Pina</h2>
@@ -130,22 +146,6 @@ export default function Pina() {
               <p>Mais do que uma marca de produtos, a Pina pretende ser um espaço de expressão, contemplação e liberdade criativa, onde a arte não precisa se limitar às convenções do meio cristão para comunicar aquilo que é eterno. Sua visão é também acolher outros artistas, promovendo colaborações, exposições e experiências que aproximem a arte, a fé e a vida cotidiana.</p>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="sec on-musgo" id="personalizada">
-        <div className="wrap rows-wrap">
-          <div className="headblock">
-            <h2>Arte personalizada</h2>
-            <p>Uma frase, um versículo, uma canção ou um momento seu transformado em pintura. Cada peça é feita sob orçamento e com alinhamento prévio, para que a arte carregue de verdade o que você quer guardar.</p>
-            <div><a className="btn" href={wa(WA_PERSONALIZADA)} target="_blank" rel="noopener">Pedir orçamento</a></div>
-          </div>
-          <ol className="rows numbered">
-            <li><h3>Conversa</h3><p>Você conta a ideia, a frase e para quem é.</p></li>
-            <li><h3>Orçamento</h3><p>Formato (digital ou tela), prazo e valor combinados antes de começar.</p></li>
-            <li><h3>Criação</h3><p>A arte é pintada e os detalhes alinhados com você.</p></li>
-            <li><h3>Entrega</h3><p>Arquivo digital em alta ou tela 15x15 pronta para expor.</p></li>
-          </ol>
         </div>
       </section>
 

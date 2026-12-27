@@ -24,6 +24,7 @@ export const STATUS_LABEL: Record<string, string> = {
   cancelado: 'Cancelado',
 }
 
+export const RAZAO_SOCIAL = 'Milena Pina Ltda'
 export const CNPJ = '53.917.327/0001-99'
 
 export const WA_NUMBER = '5519978131829'

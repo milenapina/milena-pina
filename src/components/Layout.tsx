@@ -25,7 +25,9 @@ export default function Layout() {
         <div className="wrap">
           <Link className="logo" to="/"><Logo /></Link>
           <div className="tabs">
-            <NavLink to="/" end>Artes</NavLink>
+            <NavLink to="/" end>Galeria</NavLink>
+            <NavLink to="/musica">Música</NavLink>
+            <NavLink to="/assessoria-vocal">Assessoria Vocal</NavLink>
             <NavLink to="/milena">Milena Pina</NavLink>
           </div>
           <div className="navright">

@@ -1,22 +1,15 @@
-import { Link } from 'react-router-dom'
+import { Link, Navigate, useLocation } from 'react-router-dom'
 import Contato from '../components/Contato'
 import { wa } from '../lib/format'
 import { useTitulo } from '../lib/titulo'
 
-const videos: [string, string, string][] = [
-  ['Inquietações', 'CidVhz2dA-Y', 'Clipe oficial'],
-  ['Um Conselho', '6fNDbVahJ4U', 'Clipe oficial'],
-  ['Mesmo Sem Entender', 'OfeKnTyZJro', 'Clipe oficial'],
-  ['Minha Oração', 'AhCk593rloU', 'Clipe oficial'],
-  ['Diante da Cruz', 'uWf0Pn44rqM', 'Clipe oficial'],
-  ['Rude Cruz', 'qLk-8Pys5bg', 'Clipe oficial'],
-  ['Tudo Pertence a Ti', 'JpWKdj4BiYM', 'Music session'],
-  ['O Primeiro Filho', 'wk4Pt6JnFQ4', 'Ao vivo'],
-  ['Nada Vai Nos Separar (feat. Daniel Freittas)', 'z7KYeaweFcU', 'Ao vivo'],
-]
+// Seções que saíram desta página: links antigos com # continuam levando ao assunto certo.
+const MUDARAM: Record<string, string> = { '#musica': '/musica', '#shows': '/musica#shows', '#aulas': '/assessoria-vocal' }
 
 export default function Milena() {
   useTitulo('Milena Pina')
+  const { hash } = useLocation()
+  if (MUDARAM[hash]) return <Navigate to={MUDARAM[hash]} replace />
   return (
     <>
       <header className="hero portrait">
@@ -25,8 +18,8 @@ export default function Milena() {
             <h1>Milena Pina</h1>
             <p className="lead">Cantora, compositora, artista e professora de canto.</p>
             <div className="row">
-              <a className="btn" href="https://www.youtube.com/watch?v=CidVhz2dA-Y" target="_blank" rel="noopener">Ouvir “Inquietações”</a>
-              <a className="btn ghost" href="#shows">Shows e eventos</a>
+              <a className="btn" href="#sobre">Conhecer a Milena</a>
+              <a className="btn ghost" href={wa('Olá, Milena! Vim pelo site.')} target="_blank" rel="noopener">Falar no WhatsApp</a>
             </div>
           </div>
           <figure>
@@ -48,57 +41,6 @@ export default function Milena() {
               <p>Milena acredita em uma arte que não precisa estar restrita a ambientes religiosos para comunicar a fé. Mais do que produzir música, deseja construir uma trajetória que atravesse fronteiras culturais, geográficas e estéticas, levando sua arte a diferentes pessoas e lugares do mundo.</p>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="sec-l" id="musica">
-        <div className="wrap">
-          <div className="headblock"><h2>Música</h2><p>Clipes, sessões e apresentações ao vivo no YouTube.</p></div>
-          <div className="feat">
-            <a className="cover" href="https://www.youtube.com/watch?v=CidVhz2dA-Y" target="_blank" rel="noopener" aria-label="Assistir Inquietações no YouTube">
-              <img src="/img/wm-perto.jpg" alt="" draggable={false} loading="lazy" />
-              <span className="play"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4l14 8-14 8z" /></svg></i></span>
-            </a>
-            <div className="text">
-              <h3 className="feat-title">Inquietações</h3>
-              <p>O lançamento que apresenta o universo autoral da Milena: canções sobre a inquietação da alma, o medo e o chamado para perto. A música também virou uma série de quatro pinturas.</p>
-              <Link className="btn" to="/arte/box-inquietacoes">Ver as artes de “Inquietações”</Link>
-              <div className="row">
-                <a className="btn ghost" href="https://www.youtube.com/@MilenaPinaOficial" target="_blank" rel="noopener">Canal no YouTube</a>
-                <a className="btn ghost" href="https://open.spotify.com/artist/5X6tyKMy92BmrhSJaxlmAt" target="_blank" rel="noopener">Ouvir no Spotify</a>
-              </div>
-            </div>
-          </div>
-            <ul className="index tracks">
-              {videos.map(([t, id, k]) => (
-                <li key={id}><a href={`https://www.youtube.com/watch?v=${id}`} target="_blank" rel="noopener"><strong>{t}</strong><span>{k}</span></a></li>
-              ))}
-            </ul>
-        </div>
-      </section>
-
-      <section className="sec on-musgo" id="shows">
-        <div className="wrap rows-wrap">
-          <div className="headblock">
-            <h2>Shows e eventos</h2>
-            <p>A voz da Milena para momentos que pedem sensibilidade, fé e presença.</p>
-            <div><a className="btn" href={wa('Olá, Milena! Quero um orçamento para um evento. Data: , Cidade: , Tipo de evento: ')} target="_blank" rel="noopener">Consultar data</a></div>
-          </div>
-          <ul className="rows">
-            <li><h3>Casamentos</h3><p>Cerimônia, entrada da noiva e momentos especiais, com repertório escolhido junto com o casal.</p></li>
-            <li><h3>Eventos corporativos</h3><p>Apresentações para encontros, confraternizações e lançamentos que querem uma experiência marcante.</p></li>
-            <li><h3>Eventos públicos</h3><p>Igrejas, conferências, festivais e apresentações abertas com o repertório autoral e releituras.</p></li>
-          </ul>
-        </div>
-      </section>
-
-      <section className="band on-pet" id="aulas">
-        <div className="wrap band-inner">
-          <div className="stack">
-            <h2>Aulas de canto</h2>
-            <p>Técnica vocal, interpretação e cuidado com a voz, com quem vive a música no palco e na composição.</p>
-          </div>
-          <a className="btn" href={wa('Olá, Milena! Tenho interesse em aulas de canto.')} target="_blank" rel="noopener">Quero saber mais</a>
         </div>
       </section>
 

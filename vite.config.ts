@@ -40,7 +40,10 @@ function linksComImagem(): Plugin {
         descricao: 'Pinturas que comunicam o eterno, em arquivo digital ou tela 15x15 de borda grossa.',
       }
       const paginas: Pagina[] = [
-        { caminho: '/milena', titulo: 'Milena Pina · Cantora, compositora e artista', imagem: '/img/milena.jpg', descricao: 'Música, shows, casamentos, aulas de canto e a arte da Pina.' },
+        { caminho: '/milena', titulo: 'Milena Pina · Cantora, compositora e artista', imagem: '/img/milena.jpg', descricao: 'Construir pontes entre o humano e o eterno.' },
+        { caminho: '/galeria', titulo: 'Galeria · Pina', imagem: inicial.imagem, descricao: inicial.descricao },
+        { caminho: '/musica', titulo: 'Música · Milena Pina', imagem: '/img/milena.jpg', descricao: 'Clipes, apresentações ao vivo, shows, casamentos e eventos.' },
+        { caminho: '/assessoria-vocal', titulo: 'Assessoria Vocal · Milena Pina', imagem: '/img/milena.jpg', descricao: 'Aulas de canto online e personalizadas: técnica vocal, interpretação e cuidado com a voz.' },
         { caminho: '/inquietacoes', titulo: 'Inquietações · A música que virou arte', imagem: '/img/wm-tela-box-inquietacoes.jpg', descricao: 'As quatro pinturas da série Inquietações, de Milena Pina, num box só.' },
       ]
       try {

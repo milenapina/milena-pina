@@ -106,6 +106,13 @@ form { display: grid; gap: var(--space-md); }
 .navright { margin-left: auto; display: flex; align-items: center; gap: var(--space-2xs); }
 .navright a.active { color: var(--color-ink); }
 .badge { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: var(--space-xs); padding: 0 var(--space-2xs); border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-ink); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
+/* quatro seções: abaixo de 64rem o menu desce para uma linha própria, com o logo e a conta em cima */
+@media (max-width: 64rem) {
+  .topnav .wrap { flex-wrap: wrap; row-gap: 0; }
+  .topnav .tabs { order: 3; flex: 1 0 100%; overflow-x: auto; scrollbar-width: none; padding-bottom: var(--space-xs); }
+  .topnav .tabs::-webkit-scrollbar { display: none; }
+  .topnav .tabs a:focus-visible { outline-offset: -3px; }
+}
 @media (max-width: 40rem) {
   .topnav .wrap { gap: var(--space-xs); }
   .topnav .tabs a, .navright a { padding: 0 var(--space-xs); }
@@ -247,6 +254,7 @@ body.art-hidden main { filter: blur(24px); }
 @media (max-width: 40rem) { .index a { grid-template-columns: minmax(0, 1fr); gap: var(--space-2xs); } .index.tracks span { text-align: left; } }
 
 .feat { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--space-3xl); align-items: center; margin-bottom: var(--space-3xl); }
+.hero .feat { grid-template-columns: minmax(0, 1fr); margin: 0; }
 .feat .cover { position: relative; display: block; border-radius: var(--radius-tile); overflow: hidden; }
 .feat .cover img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
 .play { position: absolute; inset: 0; display: grid; place-items: center; }

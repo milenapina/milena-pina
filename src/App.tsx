@@ -6,6 +6,8 @@ import { useAuth } from './lib/auth'
 import { erroDoLink, linkDeRecuperacao } from './lib/errosAuth'
 import Pina from './pages/Pina'
 import Milena from './pages/Milena'
+import Musica from './pages/Musica'
+import AssessoriaVocal from './pages/AssessoriaVocal'
 import Arte from './pages/Arte'
 import Carrinho from './pages/Carrinho'
 import Checkout from './pages/Checkout'
@@ -37,6 +39,9 @@ export default function App() {
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Pina />} />
+        <Route path="galeria" element={<Navigate to="/" replace />} />
+        <Route path="musica" element={<Musica />} />
+        <Route path="assessoria-vocal" element={<AssessoriaVocal />} />
         <Route path="milena" element={<Milena />} />
         {/* endereço curto para a descrição dos vídeos; a origem (YouTube) é marcada em lib/origem.ts */}
         <Route path="inquietacoes" element={<Navigate to="/arte/box-inquietacoes" replace />} />

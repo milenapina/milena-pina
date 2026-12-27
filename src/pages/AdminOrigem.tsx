@@ -88,7 +88,9 @@ function Links() {
       <div className="two">
         <label>Página
           <select value={pagina} onChange={(e) => setPagina(e.target.value)}>
-            <option value="/">Página inicial</option>
+            <option value="/">Galeria (página inicial)</option>
+            <option value="/musica">Música</option>
+            <option value="/assessoria-vocal">Assessoria Vocal</option>
             <option value="/milena">Milena Pina</option>
             {(list || []).map((p) => <option key={p.id} value={`/arte/${p.slug}`}>{p.title}</option>)}
           </select>

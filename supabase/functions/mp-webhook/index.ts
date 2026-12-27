@@ -47,13 +47,8 @@ Deno.serve(async (req) => {
         .update({ status: 'pago', paid_at: new Date().toISOString(), payment_id: String(pay.id), payment_provider: 'mercadopago' })
         .eq('id', orderId).eq('status', 'aguardando_pagamento')
 
-      // e-mail de compra aprovada: reserva o envio de forma atômica
-      const { data: reservado } = await db.from('orders').update({ email_pago_em: new Date().toISOString() })
-        .eq('id', orderId).is('email_pago_em', null).select('id')
-      if (reservado?.length) {
-        const ok = await emailCompraAprovada(db, o).catch((e) => { console.error('e-mail de compra', e); return false })
-        if (!ok) await db.from('orders').update({ email_pago_em: null }).eq('id', orderId)
-      }
+      await umaVez(db, orderId, 'email_pago_em', () => emailCompraAprovada(db, o))
+      await umaVez(db, orderId, 'email_admin_em', () => avisoDeVenda(db, o))
     } else if (pay.status === 'cancelled' && o.status === 'aguardando_pagamento') {
       // pagamento expirado/cancelado (ex.: boleto vencido). Recusado ('rejected') não cancela: o cliente pode tentar de novo.
       await db.from('orders').update({ status: 'cancelado' }).eq('id', orderId)
@@ -66,6 +61,45 @@ Deno.serve(async (req) => {
     return new Response('erro', { status: 500 }) // o MP tenta de novo
   }
 })
+
+/** Reserva o envio de forma atômica: avisos repetidos do MP não duplicam o e-mail. Falhou, libera para o próximo aviso. */
+// deno-lint-ignore no-explicit-any
+async function umaVez(db: any, orderId: string, coluna: string, envia: () => Promise<boolean>) {
+  const { data: reservado } = await db.from('orders').update({ [coluna]: new Date().toISOString() })
+    .eq('id', orderId).is(coluna, null).select('id')
+  if (!reservado?.length) return
+  const ok = await envia().catch((e) => { console.error(coluna, e); return false })
+  if (!ok) await db.from('orders').update({ [coluna]: null }).eq('id', orderId)
+}
+
+/** Avisa todos os admins da loja que entrou uma venda. */
+// deno-lint-ignore no-explicit-any
+async function avisoDeVenda(db: any, o: any) {
+  const { data: papeis, error } = await db.from('user_roles').select('user_id').eq('role', 'admin')
+  if (error) throw error
+  const { data: perfis, error: e2 } = await db.from('profiles').select('id,nome,email,telefone')
+    .in('id', [o.user_id, ...papeis.map((p: { user_id: string }) => p.user_id)])
+  if (e2) throw e2
+  // deno-lint-ignore no-explicit-any
+  const c = perfis.find((p: any) => p.id === o.user_id)
+  // deno-lint-ignore no-explicit-any
+  const emails = perfis.filter((p: any) => p.email && papeis.some((x: any) => x.user_id === p.id)).map((p: any) => p.email as string)
+  // deno-lint-ignore no-explicit-any
+  const itens = o.order_items.map((i: any) => `<li>${i.quantity}× ${esc(i.title)} (${esc(nomeVariacao(i))})</li>`).join('')
+  const contato = [c?.nome, c?.email, c?.telefone].filter(Boolean).map((x: string) => esc(x)).join('<br>')
+  const entrega = o.needs_shipping
+    ? `<p><b>Entrega</b><br>${esc(`${o.ship_rua}, ${o.ship_numero}${o.ship_complemento ? ` ${o.ship_complemento}` : ''}`)}<br>${esc(`${o.ship_bairro}, ${o.ship_cidade}/${o.ship_uf}`)}<br>CEP ${esc(o.ship_cep || '')}${o.shipping_service ? `<br>${esc(o.shipping_service)}` : ''}</p>`
+    : '<p>Só arte digital: o cliente já recebeu o arquivo por e-mail.</p>'
+  const org = o.origem?.fonte ? `<p>Veio de: <b>${esc([o.origem.fonte, o.origem.campanha].filter(Boolean).join(' · '))}</b></p>` : ''
+  const corpo = `<p>Pagamento aprovado no pedido <b>#${o.numero}</b>.</p>
+<ul>${itens}</ul>
+<p>Total: <b>${brl(o.total_cents)}</b>${o.shipping_cents > 0 ? ` (frete ${brl(o.shipping_cents)})` : ''}${o.discount_cents > 0 ? `<br>Cupom ${esc(o.coupon_code || '')}: -${brl(o.discount_cents)}` : ''}</p>
+<p><b>Cliente</b><br>${contato}</p>
+${entrega}${org}
+<p>${botao(`${SITE_URL()}/admin`, 'Abrir no admin')}</p>`
+  const envios = await Promise.all(emails.map((e: string) => enviaEmail(e, `Nova venda · pedido #${o.numero} · ${brl(o.total_cents)}`, layoutEmail('Nova venda', corpo))))
+  return envios.some(Boolean)
+}
 
 // deno-lint-ignore no-explicit-any
 async function emailCompraAprovada(db: any, o: any) {

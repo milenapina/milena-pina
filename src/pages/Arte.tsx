@@ -5,6 +5,7 @@ import { PRODUTO, supabase, type Product, type Variant } from '../lib/supabase'
 import { brl } from '../lib/format'
 import { cart } from '../lib/cart'
 import { artesDoBox, precoSeparadas, variacoesAtivas } from '../lib/variacoes'
+import { useTitulo } from '../lib/titulo'
 import { PREVIA, useSettings } from '../components/useProducts'
 
 export default function Arte() {
@@ -21,6 +22,8 @@ export default function Arte() {
     supabase.from('products').select(PRODUTO).eq('slug', slug!).eq('active', true).maybeSingle()
       .then(({ data }) => setP((data as unknown as Product) || null))
   }, [slug])
+
+  useTitulo(p?.title)
 
   if (p === undefined) return <div className="wrap pad app">Carregando…</div>
   if (p === null) return <div className="wrap pad app"><h2>Arte não encontrada</h2><Link to="/#artes">Voltar às artes</Link></div>

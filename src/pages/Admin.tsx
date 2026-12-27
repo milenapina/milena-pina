@@ -4,8 +4,11 @@ import { brl, cents, dataBR, reais, STATUS_LABEL } from '../lib/format'
 import { nomeVariacao } from '../lib/variacoes'
 import Artes from './AdminArtes'
 import Cupons from './AdminCupons'
+import Origem from './AdminOrigem'
+import { nomeFonte } from '../lib/origem'
+import { avisarVendasVistas } from '../lib/vendasNovas'
 
-type Aba = 'pedidos' | 'artes' | 'cupons' | 'lancamento' | 'config'
+type Aba = 'pedidos' | 'origem' | 'artes' | 'cupons' | 'lancamento' | 'config'
 
 export default function Admin() {
   const [aba, setAba] = useState<Aba>('pedidos')
@@ -13,13 +16,14 @@ export default function Admin() {
     <div className="wrap pad app">
       <h1>Admin</h1>
       <div className="admintabs">
-        {(['pedidos', 'artes', 'cupons', 'lancamento', 'config'] as Aba[]).map((a) => (
+        {(['pedidos', 'origem', 'artes', 'cupons', 'lancamento', 'config'] as Aba[]).map((a) => (
           <button key={a} className={`chip ${aba === a ? 'on' : ''}`} onClick={() => setAba(a)}>
-            {{ pedidos: 'Pedidos', artes: 'Artes', cupons: 'Cupons', lancamento: 'E-mail de lançamento', config: 'Configurações' }[a]}
+            {{ pedidos: 'Pedidos', origem: 'Origem das vendas', artes: 'Artes', cupons: 'Cupons', lancamento: 'E-mail de lançamento', config: 'Configurações' }[a]}
           </button>
         ))}
       </div>
       {aba === 'pedidos' && <Pedidos />}
+      {aba === 'origem' && <Origem />}
       {aba === 'artes' && <Artes />}
       {aba === 'cupons' && <Cupons />}
       {aba === 'lancamento' && <Lancamento />}
@@ -53,8 +57,22 @@ function Pedidos() {
     carregar()
   }
 
+  const novas = (lista || []).filter(vendaNova)
+  async function marcarVistas() {
+    const { error } = await supabase.from('orders').update({ visto_admin_em: new Date().toISOString() }).in('id', novas.map((o) => o.id))
+    if (error) return setMsg('Não foi possível marcar as vendas como vistas.')
+    avisarVendasVistas()
+    carregar()
+  }
+
   return (
     <div className="stack">
+      {novas.length > 0 && (
+        <div className="okmsg row between" role="status">
+          <span><b>{novas.length === 1 ? '1 venda nova' : `${novas.length} vendas novas`}</b>: {novas.map((o) => `#${o.numero} (${brl(o.total_cents)})`).join(', ')}</span>
+          <button className="btn sm" onClick={marcarVistas}>Marcar como vista{novas.length > 1 && 's'}</button>
+        </div>
+      )}
       <label className="narrow-field">Filtrar
         <select value={filtro} onChange={(e) => setFiltro(e.target.value as typeof filtro)}>
           <option value="todos">Todos</option>
@@ -69,6 +87,8 @@ function Pedidos() {
   )
 }
 
+const vendaNova = (o: Order) => !!o.paid_at && !o.visto_admin_em
+
 function PedidoAdm({ o, onSave }: { o: OrderAdm; onSave: (o: OrderAdm, s: OrderStatus, t: string) => void }) {
   const [status, setStatus] = useState<OrderStatus>(o.status)
   const [track, setTrack] = useState(o.tracking_code || '')
@@ -78,10 +98,12 @@ function PedidoAdm({ o, onSave }: { o: OrderAdm; onSave: (o: OrderAdm, s: OrderS
         <strong>#{o.numero} · {o.profiles?.nome || '—'}</strong>
         <span className="small">{dataBR(o.created_at)} · {brl(o.total_cents)}</span>
         <span className={`status ${o.status}`}>{STATUS_LABEL[o.status]}</span>
+        {vendaNova(o) && <span className="badge">Nova</span>}
       </header>
       <span className="small">{o.profiles?.email}{o.profiles?.telefone ? ` · ${o.profiles.telefone}` : ''}</span>
       {(o.order_items || []).map((it) => <span key={it.id}>{it.quantity}× {it.title} ({nomeVariacao(it)})</span>)}
       {o.discount_cents > 0 && <span className="small">Cupom {o.coupon_code}: −{brl(o.discount_cents)}</span>}
+      {o.origem?.fonte && <span className="small">Veio de: {[nomeFonte(o.origem.fonte), o.origem.campanha].filter(Boolean).join(' · ')}</span>}
       {o.needs_shipping && (
         <address className="small">
           Entrega: {o.ship_rua}, {o.ship_numero}{o.ship_complemento ? ` ${o.ship_complemento}` : ''}<br />

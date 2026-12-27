@@ -87,7 +87,7 @@ export default function Pina() {
         </div>
       </header>
 
-      <section className="sec on-pet" id="artes">
+      <section className="sec on-azul" id="artes">
         <div className="wrap">
           <div className="headblock">
             <h2>Artes</h2>
@@ -117,7 +117,7 @@ export default function Pina() {
         </div>
       </section>
 
-      <section className="sec on-musgo" id="personalizada">
+      <section className="sec on-lilas" id="personalizada">
         <div className="wrap rows-wrap">
           <div className="headblock">
             <h2>Arte personalizada</h2>
@@ -133,7 +133,7 @@ export default function Pina() {
         </div>
       </section>
 
-      <section className="sec on-vinho" id="sobre-pina">
+      <section className="sec on-creme" id="sobre-pina">
         <div className="wrap">
           <h2 className="visually-hidden">Sobre a Pina</h2>
           <blockquote className="statement">“Comunicar o eterno através da arte.”</blockquote>

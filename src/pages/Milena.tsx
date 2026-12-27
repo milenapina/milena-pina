@@ -28,7 +28,7 @@ export default function Milena() {
         </div>
       </header>
 
-      <section className="sec on-vinho" id="sobre">
+      <section className="sec on-creme" id="sobre">
         <div className="wrap">
           <h2 className="visually-hidden">Sobre a Milena</h2>
           <blockquote className="statement">“Construir pontes entre o humano e o eterno.”</blockquote>

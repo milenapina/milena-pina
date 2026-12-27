@@ -40,7 +40,7 @@ export default function Musica() {
         </div>
       </header>
 
-      <section className="sec on-vinho" id="clipes">
+      <section className="sec on-creme" id="clipes">
         <div className="wrap">
           <div className="headblock">
             <h2>Clipes e apresentações</h2>
@@ -58,7 +58,7 @@ export default function Musica() {
         </div>
       </section>
 
-      <section className="sec on-musgo" id="shows">
+      <section className="sec on-lilas" id="shows">
         <div className="wrap rows-wrap">
           <div className="headblock">
             <h2>Shows e eventos</h2>
@@ -73,7 +73,7 @@ export default function Musica() {
         </div>
       </section>
 
-      <section className="band on-pet" id="serie">
+      <section className="band on-azul" id="serie">
         <div className="wrap band-inner">
           <div className="stack">
             <h2>A música que virou arte</h2>

@@ -5,7 +5,7 @@ interface Props { texto?: string; mensagem?: string }
 /** Cada página diz do que trata o contato e já abre o WhatsApp no assunto. */
 export default function Contato({ texto = 'Orçamentos de artes, telas, artes personalizadas, shows e aulas.', mensagem = 'Olá! Vim pelo site da Pina.' }: Props) {
   return (
-    <section className="sec on-vinho" id="contato">
+    <section className="sec on-creme" id="contato">
       <div className="wrap">
         <div className="headblock">
           <h2>Contato</h2>

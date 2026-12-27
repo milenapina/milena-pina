@@ -21,7 +21,7 @@ export default function AssessoriaVocal() {
         </div>
       </header>
 
-      <section className="sec on-musgo" id="aulas">
+      <section className="sec on-lilas" id="aulas">
         <div className="wrap rows-wrap">
           <div className="headblock">
             <h2>Como são as aulas</h2>

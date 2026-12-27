@@ -1,6 +1,6 @@
 /* Hallmark · shape: Split Studio (swap: art-led hero with a switcher) · genre: editorial · theme: brand · redesign: full · draw: 569888 · job: buy
- * paper: oklch(22% 0.040 8) · accent: oklch(73.5% 0.127 33) · display: Caveat Brush · body: Karla · hero: Stage (/, /milena), Offer (/arte) · nav: edge-aligned · footer: colophon block · signature: the canvas on the wall that turns into the digital file with one tap
- * axes: dark/handwritten/chromatic-coral · posture: full palette (field petróleo, seal musgo, signal coral, paper vinho) · contrast: pass · fold: pass · v2.0.0 */
+ * paper: #bcd0dd · accent: #203e4d · display: Caveat Brush · body: Karla · hero: Stage (/, /milena), Offer (/arte) · nav: edge-aligned · footer: colophon block · signature: the canvas on the wall that turns into the digital file with one tap
+ * axes: light/handwritten/chromatic-blue · posture: full palette (paper azul claro, field azul, seal lilás, panel creme, signal azul escuro) · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S5 R4 V4 · weakest: P, the shop could read as a gallery; led with the canvas and its price so the page sells before it explains */
 /* Hallmark · reworded "Pina" to "Pinturas que comunicam o eterno" · hero review: the name repeated the nav wordmark; the brand name moved into the lead */
 /* Hallmark · kept the personalised-art WhatsApp link as wa(WA_PERSONALIZADA), same href, now a shared constant used twice */
@@ -32,10 +32,9 @@ main { min-height: 70dvh; }
 .band { padding-block: var(--section-gap-s); }
 .sec { padding-block: var(--section-gap); }
 .sec-l { padding-block: var(--section-gap-l); }
-.on-vinho { background: var(--color-paper-2); }
-.on-pet { background: var(--color-paper-3); }
-.on-musgo { background: var(--color-field-seal); }
-.on-deep { background: var(--color-paper-deep); }
+.on-creme { background: var(--color-paper-2); }
+.on-azul { background: var(--color-paper-3); }
+.on-lilas { background: var(--color-field-seal); }
 .headblock { display: grid; gap: var(--space-md); margin-bottom: var(--space-2xl); max-width: 760px; }
 
 /* ---------- controls ---------- */
@@ -67,7 +66,7 @@ main { min-height: 70dvh; }
 .chip:hover { color: var(--color-ink); }
 .chip:active { transform: translateY(1px); }
 .chip:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
-.chip.on, .chip[aria-pressed="true"] { background: var(--color-ink); color: var(--color-paper); }
+.chip.on, .chip[aria-pressed="true"] { background: var(--color-accent); color: var(--color-accent-ink); }
 .chip:disabled { opacity: 0.55; cursor: not-allowed; }
 
 label { display: grid; gap: var(--space-xs); font-size: var(--text-sm); font-weight: 700; color: var(--color-ink); }
@@ -102,7 +101,7 @@ form { display: grid; gap: var(--space-md); }
   transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
 }
 .topnav .tabs a:hover, .navright a:hover { color: var(--color-ink); }
-.topnav .tabs a.active { background: var(--color-ink); color: var(--color-paper); }
+.topnav .tabs a.active { background: var(--color-accent); color: var(--color-accent-ink); }
 .navright { margin-left: auto; display: flex; align-items: center; gap: var(--space-2xs); }
 .navright a.active { color: var(--color-ink); }
 .badge { display: inline-grid; place-items: center; min-width: 22px; height: 22px; margin-left: var(--space-xs); padding: 0 var(--space-2xs); border-radius: var(--radius-pill); background: var(--color-accent); color: var(--color-accent-ink); font-size: var(--text-xs); font-variant-numeric: tabular-nums; }
@@ -132,7 +131,7 @@ form { display: grid; gap: var(--space-md); }
   .navright a .conta::first-letter { text-transform: uppercase; }
 }
 
-.foot { background: var(--color-paper-deep); padding-block: var(--space-3xl) var(--space-2xl); }
+.foot { --color-ink: var(--color-paper-2); --color-ink-2: var(--color-paper); --color-focus: var(--color-paper-2); background: var(--color-accent); color: var(--color-ink); padding-block: var(--space-3xl) var(--space-2xl); }
 .foot .wrap { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--gap-columns); align-items: end; }
 .foot .mark { color: var(--color-ink); font-size: 88px; line-height: 1; margin-bottom: var(--space-lg); }
 .foot p { color: var(--color-ink-2); max-width: 52ch; }
@@ -155,7 +154,7 @@ form { display: grid; gap: var(--space-md); }
 body.art-hidden main { filter: blur(24px); }
 @media print {
   body * { visibility: hidden !important; }
-  body::after { content: "Pina: impressão não permitida. milenapina.com.br"; visibility: visible; position: fixed; inset: 0; display: grid; place-items: center; font-size: 28px; color: var(--color-paper-deep); }
+  body::after { content: "Pina: impressão não permitida. milenapina.com.br"; visibility: visible; position: fixed; inset: 0; display: grid; place-items: center; font-size: 28px; color: var(--color-ink); }
 }
 
 /* ---------- hero (Stage) ---------- */

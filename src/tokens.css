@@ -5,16 +5,16 @@
   --text-section: clamp(2rem, 2.5vw + 1rem, 3.5rem); --text-title: clamp(1.25rem, 0.75vw + 0.875rem, 1.625rem); --text-lead: clamp(1.125rem, 0.35vw + 1rem, 1.375rem);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1); --ease-in: cubic-bezier(0.7, 0, 0.84, 0); --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
-  --color-error: oklch(52% 0.19 27); --color-success: oklch(50% 0.12 150);
   --container: 1440px; --gutter: 64px; --gap-columns: 32px; --section-gap-s: 120px; --section-gap: 144px; --section-gap-l: 176px;
   --z-base: 1; --z-raised: 10; --z-dropdown: 100; --z-sticky: 200; --z-sticky-nav: 300; --z-modal: 400; --z-toast: 500; --z-tooltip: 600;
-  --color-paper: oklch(22% 0.040 8); --color-paper-2: oklch(26.6% 0.051 9); --color-paper-3: oklch(31.4% 0.036 229);
-  --color-field-seal: oklch(35.2% 0.030 139); --color-paper-deep: oklch(18% 0.032 8);
-  --color-ink: oklch(93.5% 0.019 75); --color-ink-2: oklch(84% 0.026 73); --color-muted: oklch(66% 0.03 60);
-  --color-rule: oklch(42% 0.04 20); --color-rule-cool: oklch(46% 0.03 229);
-  --color-canvas: oklch(86% 0.006 280); --color-scrim: oklch(18% 0.032 8 / 0.97); --color-scrim-2: oklch(26.6% 0.051 9 / 0.97);
-  --color-error-soft: oklch(40% 0.09 30); --color-ok-soft: oklch(36% 0.05 180);
-  --color-accent: oklch(73.5% 0.127 33); --color-accent-hover: oklch(79% 0.11 38); --color-accent-ink: oklch(22% 0.040 8); --color-focus: oklch(76% 0.18 35);
+  /* Paleta da Pina (PDF da Milena, 2026-12-27): azul é a cor principal; creme e lilás acompanham; marrom é a cor original do logo. */
+  --color-paper: #bcd0dd; --color-paper-2: #faead1; --color-paper-3: #81adc1; --color-field-seal: #b9b8cc; --color-paper-deep: #f4f0e9;
+  --color-ink: #2e2215; --color-ink-2: #453627; --color-muted: #776251;
+  --color-rule: #698592; --color-rule-cool: #698592;
+  --color-canvas: #f4f0e9; --color-scrim: rgb(188 208 221 / 0.97); --color-scrim-2: rgb(250 234 209 / 0.97);
+  --color-error-soft: #f7d7c8; --color-ok-soft: #c0d7cc;
+  /* azul escuro: mesmo tom do #698592 da paleta, escurecido para dar leitura em botões, links e rodapé */
+  --color-accent: #203e4d; --color-accent-hover: #17303c; --color-accent-ink: #faead1; --color-focus: #2e2215;
   --font-display: "Caveat Brush", "Segoe Print", cursive; --font-body: "Karla", ui-sans-serif, system-ui, sans-serif; --font-outlier: var(--font-body);
   --radius-card: 6px; --radius-tile: 4px; --display-weight: 400; --control-h: 48px; --radius-pill: 999px; --rule-hair: 1px; --shadow-card: none;
   --tracking-display: 0em;

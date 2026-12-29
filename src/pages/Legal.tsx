@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { CNPJ, RAZAO_SOCIAL } from '../lib/format'
 
-const ATUALIZADO = '27 de dezembro de 2026'
+const ATUALIZADO = '28 de dezembro de 2026'
 
 export function Termos() {
   return (
@@ -33,9 +33,9 @@ export function Privacidade() {
       <h1>Política de Privacidade</h1>
       <p className="small">Atualizado em {ATUALIZADO}. Em conformidade com a Lei Geral de Proteção de Dados (Lei 13.709/2018).</p>
       <h2>Quais dados coletamos</h2>
-      <p>Nome, e-mail, CPF e senha (guardada de forma criptografada) no cadastro; telefone, se você informar; endereço de entrega, quando compra uma tela; o histórico dos seus pedidos; e por onde você chegou à loja (por exemplo, YouTube ou Instagram), anotado no seu navegador por 30 dias e junto do pedido quando você compra. Os dados do cartão ou do Pix são informados diretamente ao Mercado Pago e não passam por nós.</p>
+      <p>Nome, e-mail, CPF e senha (guardada de forma criptografada) no cadastro; telefone, se você informar; endereço de entrega, quando compra uma tela; o histórico dos seus pedidos; e por onde você chegou à loja (por exemplo, YouTube ou Instagram), anotado no seu navegador por 30 dias e junto do pedido quando você compra. Também registramos as páginas visitadas, os botões e links clicados, o tempo em cada página, o país e o tipo de aparelho, ligados a um número aleatório guardado no seu navegador, sem o seu nome, e-mail ou o que você digita. Esses registros de navegação são apagados depois de 6 meses. Os dados do cartão ou do Pix são informados diretamente ao Mercado Pago e não passam por nós.</p>
       <h2>Para que usamos</h2>
-      <p>Para criar e proteger sua conta, processar e entregar seus pedidos, emitir a cobrança, enviar os e-mails sobre suas compras cumprir obrigações legais e saber quais canais trazem vendas. Se um pedido ficar sem pagamento, enviamos um único e-mail de lembrete. O CPF é usado para identificar o comprador junto ao meio de pagamento. Os e-mails de lançamentos só são enviados se você autorizar, e você pode cancelar a qualquer momento em Minha conta.</p>
+      <p>Para criar e proteger sua conta, processar e entregar seus pedidos, emitir a cobrança, enviar os e-mails sobre suas compras, cumprir obrigações legais, saber quais canais trazem vendas e entender como a loja é usada, para melhorá-la. Se um pedido ficar sem pagamento, enviamos um único e-mail de lembrete. O CPF é usado para identificar o comprador junto ao meio de pagamento. Os e-mails de lançamentos só são enviados se você autorizar, e você pode cancelar a qualquer momento em Minha conta.</p>
       <h2>Com quem compartilhamos</h2>
       <p>Somente com os serviços necessários para o site funcionar: Mercado Pago (pagamentos), Supabase (banco de dados e login), Resend (envio de e-mails), a hospedagem do site e a transportadora (nome e endereço, para entregar a tela). Não vendemos seus dados.</p>
       <h2>Seus direitos</h2>

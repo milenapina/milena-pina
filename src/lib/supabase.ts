@@ -4,9 +4,9 @@ import { createClient } from '@supabase/supabase-js'
 // Nomes próprios de propósito: o Lovable grava VITE_SUPABASE_URL do banco interno dele no .env,
 // e o site precisa usar sempre o projeto pihmvelkbnwlayqdkkwu.
 export const SUPABASE_URL = (import.meta.env.VITE_PINA_SUPABASE_URL as string) || 'https://pihmvelkbnwlayqdkkwu.supabase.co'
-const key = (import.meta.env.VITE_PINA_SUPABASE_KEY as string) || 'sb_publishable_Tb33rOpJsSepRlXiVIM80g_zetl6uEQ'
+export const SUPABASE_KEY = (import.meta.env.VITE_PINA_SUPABASE_KEY as string) || 'sb_publishable_Tb33rOpJsSepRlXiVIM80g_zetl6uEQ'
 
-export const supabase = createClient(SUPABASE_URL, key, {
+export const supabase = createClient(SUPABASE_URL, SUPABASE_KEY, {
   auth: { persistSession: true, autoRefreshToken: true },
 })
 

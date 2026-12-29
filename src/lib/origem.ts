@@ -28,9 +28,13 @@ function daVisita(): Origem | null {
   return { fonte: REDES.find(([r]) => r.test(host))?.[1] || host.replace(/^www\./, ''), meio: 'link' }
 }
 
+let visita: Origem | null = null
+/** Origem só desta visita, sem a memória de 30 dias (lib/navegacao.ts). */
+export const origemDaVisita = (): Origem => visita || { fonte: 'direto' }
+
 /** Chamar uma vez, na abertura do site, antes de qualquer navegação. */
 export function capturarOrigem() {
-  const o = daVisita()
+  const o = (visita = daVisita())
   if (!o) return
   try { localStorage.setItem(KEY, JSON.stringify({ ...o, em: Date.now() })) } catch { /* sem storage */ }
 }

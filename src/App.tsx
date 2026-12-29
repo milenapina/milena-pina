@@ -3,6 +3,7 @@ import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import Layout from './components/Layout'
 import RequireAuth from './components/RequireAuth'
 import { useAuth } from './lib/auth'
+import { useNavegacao } from './lib/navegacao'
 import { erroDoLink, linkDeRecuperacao } from './lib/errosAuth'
 import Pina from './pages/Pina'
 import Milena from './pages/Milena'
@@ -35,6 +36,7 @@ function useLinkDoEmail() {
 
 export default function App() {
   useLinkDoEmail()
+  useNavegacao()
   return (
     <Routes>
       <Route element={<Layout />}>
